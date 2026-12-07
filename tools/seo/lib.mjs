@@ -172,7 +172,10 @@ export function renderPage(page, updatedIso) {
   (page.schema || []).forEach((s) => graph.push(s));
   const jsonld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 
-  const appHref = page.app?.screen ? `/?ekran=${encodeURIComponent(page.app.screen)}` : "/";
+  // Uygulama ekranına bağlantı: "/#ekran=kyk" (sorgu değil, parça). Google parçayı yok
+  // sayar; bağlantı ana sayfaya sayılır ve robots.txt'teki engelli "/?ekran=" adresleri
+  // keşfedilmez ("Robots.txt tarafından engellendi" uyarısı kaynağı buydu).
+  const appHref = page.app?.screen ? `/#ekran=${encodeURIComponent(page.app.screen)}` : "/";
   // "Uygulamada aç" ölçümü: hangi SEO sayfasından uygulamaya geçildi
   const appTrack = (konum) => trackAttrs(
     `seo-uygulamaya-gecis/${page.app?.screen || "ana-sayfa"}`,

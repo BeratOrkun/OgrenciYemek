@@ -1,5 +1,5 @@
 // ÖğrenciYemek Service Worker
-const CACHE_NAME = 'ogrenciyemek-v46';
+const CACHE_NAME = 'ogrenciyemek-v47';
 
 // Göreceli yollar: SW'nin bulunduğu dizine göre çözümlenir, böylece
 // hem alan adı kökünde hem de /OgrenciYemek/ alt dizininde çalışır.
@@ -7,21 +7,21 @@ const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './css/style.css',
-    './css/style.css?v=46',
+    './css/style.css?v=47',
     './js/storage.js',
-    './js/storage.js?v=46',
+    './js/storage.js?v=47',
     './js/analytics.js',
-    './js/analytics.js?v=46',
+    './js/analytics.js?v=47',
     './js/app.js',
-    './js/app.js?v=46',
+    './js/app.js?v=47',
     './js/data.js',
-    './js/data.js?v=46',
+    './js/data.js?v=47',
     './js/screens.js',
-    './js/screens.js?v=46',
+    './js/screens.js?v=47',
     './js/unimenu.js',
-    './js/unimenu.js?v=46',
+    './js/unimenu.js?v=47',
     './js/now.js',
-    './js/now.js?v=46',
+    './js/now.js?v=47',
     './manifest.json',
     './manifest.json?v=15',
     './icons/icon-192.png',

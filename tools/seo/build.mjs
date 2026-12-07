@@ -453,8 +453,9 @@ function ankuPage(D, json) {
   return {
     key: "anku",
     path: "/ankara-universitesi-yemek-listesi/",
-    title: "Ankü Yemek Listesi Bugün – Ankara Üniversitesi Yemekhane Menüsü",
-    description: `Ankara Üniversitesi yemek listesi ${trDate(t, { day: false, year: false })}${preview ? `: ${preview}` : ""}. Ankü yemekhane menüsü, aylık yemek listesi ve kalori değerleri.`,
+    // Search Console: en çok "ankara üni yemek listesi" / "ankara üni yemekhane" aranıyor
+    title: "Ankara Üni Yemek Listesi Bugün – Ankü Yemekhane Menüsü",
+    description: `Ankara Üni yemek listesi ${trDate(t, { day: false, year: false })}${preview ? `: ${preview}` : ""}. Ankara Üniversitesi (Ankü) yemekhane menüsü, aylık liste ve kalori.`,
     h1: "Ankara Üniversitesi (Ankü) Yemek Listesi",
     lead: "Ankara Üniversitesi yemek listesi (Ankü yemek listesi, Ankara Üni yemekhane menüsü): günün öğle menüsü ve aylık yemek listesi — çorba, ana yemek, yardımcı yemek ve kalori değerleri.",
     crumbs: [{ name: "Üniversite yemek listeleri", path: "/ankara-universite-yemek-listeleri/" }, { name: "Ankara Üniversitesi", path: "/ankara-universitesi-yemek-listesi/" }],
@@ -541,10 +542,11 @@ function genclikPage(D) {
   return {
     key: "genclik",
     path: "/genclik-sofrasi/",
-    title: "Gençlik Sofrası Menü Bugün – Ankara Gençlik Sofrası Saatleri",
-    description: `Ankara Gençlik Sofrası menü, saatleri (hafta içi ${hours}), Sıhhiye, Kızılay, Anıttepe ve Gazi Mahallesi adresleri ve kayıt bilgisi. Öğrencilere ücretsiz.`,
+    // Search Console: "gençlik sofrası menü", "abb gençlik sofrası menü", "gazi / sıhhiye gençlik sofrası menü"
+    title: "Gençlik Sofrası Menü Bugün – ABB Ankara Gençlik Sofrası Saatleri",
+    description: `Gençlik Sofrası menü bugün: ABB'nin öğrencilere ücretsiz akşam yemeği, hafta içi ${hours}. Sıhhiye, Gazi, Kızılay ve Anıttepe adresleri.`,
     h1: "Ankara Gençlik Sofrası Menüsü",
-    lead: "Gençlik Sofrası menü, saatleri ve kayıt bilgisi: Ankara Büyükşehir Belediyesi'nin üniversite öğrencilerine hafta içi her akşam verdiği ücretsiz sıcak yemek; günün menüsü ve hizmet noktaları (Sıhhiye, Kızılay, Anıttepe, Gazi Mahallesi).",
+    lead: "Gençlik Sofrası menü, saatleri ve kayıt bilgisi: Ankara Büyükşehir Belediyesi'nin (ABB) üniversite öğrencilerine hafta içi her akşam verdiği ücretsiz sıcak yemek; günün menüsü ve hizmet noktaları (Sıhhiye, Gazi Mahallesi, Kızılay 100. Yıl, Anıttepe).",
     crumbs: [{ name: "Ücretsiz yemek", path: "/ankara-ogrenci-ucretsiz-yemek/" }, { name: "Gençlik Sofrası", path: "/genclik-sofrasi/" }],
     body: `
 <section class="s-card"><h2>Günün Gençlik Sofrası menüsü</h2>
@@ -557,8 +559,9 @@ function genclikPage(D) {
       ["Kimler yararlanabilir", "Ankara'da okuyan üniversite öğrencileri"],
       ["Kayıt", "TC kimlik kartı veya öğrenci kimliği ile karekod sistemi üzerinden başvuru yapılır."],
     ])}</section>
-<section class="s-sec"><h2>Gençlik Sofrası nerede?</h2><ul class="s-places">${g.locations
-      .map((l) => `<li><b>${esc(l.name)}</b><span>${esc(l.address)}</span><a href="${esc(mapsUrl(`${l.name} ${l.address} Ankara`))}" rel="noopener"${trackAttrs("seo-harita", "SEO sayfasından haritada aç: " + l.name, { yer: l.name })}>Haritada aç</a></li>`).join("")}</ul></section>
+<section class="s-sec"><h2>Gençlik Sofrası nerede? (Sıhhiye, Gazi, Kızılay, Anıttepe)</h2><ul class="s-places">${g.locations
+      .map((l) => `<li><h3>${esc(l.name)}</h3><span>${esc(l.address)} · hafta içi ${esc(hours)}, ücretsiz</span><a href="${esc(mapsUrl(`${l.name} ${l.address} Ankara`))}" rel="noopener"${trackAttrs("seo-harita", "SEO sayfasından haritada aç: " + l.name, { yer: l.name })}>Haritada aç</a></li>`).join("")}</ul>
+${note("ABB, günün menüsünü tüm Gençlik Sofraları için tek liste olarak yayımlıyor; yukarıdaki menü Sıhhiye, Gazi Mahallesi, 100. Yıl (Kızılay) ve Anıttepe sofraları içindir.")}</section>
 ${GENCLIK_LIVE_SCRIPT}`,
     app: { screen: "genclik", ctaText: "Gençlik Sofrası menüsünü uygulamada aç" },
     faq: [
@@ -566,6 +569,7 @@ ${GENCLIK_LIVE_SCRIPT}`,
       { q: "Gençlik Sofrası saat kaçta?", a: `Gençlik Sofrası hafta içi her gün ${hours} saatleri arasında hizmet verir.` },
       { q: "Gençlik Sofrası ücretli mi?", a: "Hayır, Ankara'da okuyan üniversite öğrencileri için ücretsizdir." },
       { q: "Gençlik Sofrası nerede?", a: `Hizmet noktaları: ${g.locations.map((l) => `${l.name} (${l.address})`).join("; ")}.` },
+      { q: "Sıhhiye ve Gazi Gençlik Sofrası menüsü aynı mı?", a: "ABB günün menüsünü tüm Gençlik Sofraları için tek liste olarak yayımlıyor; bu sayfada gösterilen menü Sıhhiye, Gazi Mahallesi, 100. Yıl (Kızılay) ve Anıttepe sofraları içindir." },
       { q: "Gençlik Sofrası'na nasıl kayıt olunur?", a: "TC kimlik kartı veya öğrenci kimliği ile karekod sistemi üzerinden başvuru yapılır; kayıttan sonra kimliğinle yararlanabilirsin." },
       { q: "Gençlik Sofrası hafta sonu açık mı?", a: "Hayır, yalnızca hafta içi hizmet verir." },
     ],
@@ -622,15 +626,16 @@ function cankayaKentPage(D) {
   return {
     key: "cankaya-kent",
     path: "/cankaya-kent-lokantasi/",
-    title: `Çankaya Kent Lokantası – Menü, Fiyat (${k.price}) ve Çalışma Saatleri`,
+    // Search Console: "cebeci kent lokantası menü" — şube adı başlıkta
+    title: `Çankaya Kent Lokantası Menü, Fiyat (${k.price}) – Cebeci, Sokullu`,
     description: `Çankaya Kent Lokantası'nda 4 çeşit yemek ${k.price}, su ve ekmek ücretsiz. Hafta içi ${hours}. Cebeci, Sokullu ve Seyranbağları şubelerinin adresleri ve haftalık menü.`,
     h1: "Çankaya Kent Lokantası",
     lead: `Çankaya Belediyesi'nin Cebeci, Sokullu ve Seyranbağları'ndaki kent lokantalarında 4 çeşit sıcak yemek ${k.price}; su ve ekmek ücretsiz.`,
     crumbs: [{ name: "Ücretsiz yemek", path: "/ankara-ogrenci-ucretsiz-yemek/" }, { name: "Çankaya Kent Lokantası", path: "/cankaya-kent-lokantasi/" }],
     body: `
 <section class="s-sec"><h2>Fiyat ve çalışma saatleri</h2>${infoGrid([["Fiyat", `${esc(k.price)} (4 çeşit yemek)`], ["Saat", `${esc(hours)} (${esc(k.days.toLocaleLowerCase("tr"))})`], ["Not", esc(k.description)]])}</section>
-<section class="s-sec"><h2>Şubeler</h2><ul class="s-places">${k.locations
-      .map((l) => `<li><b>${esc(l.name)}</b><span>${esc(l.address)}</span><a href="${esc(mapsUrl(l.mapQuery || l.address))}" rel="noopener"${trackAttrs("seo-harita", "SEO sayfasından haritada aç: " + l.name, { yer: l.name })}>Haritada aç</a></li>`).join("")}</ul></section>
+<section class="s-sec"><h2>Şubeler (Cebeci, Sokullu, Seyranbağları)</h2><ul class="s-places">${k.locations
+      .map((l) => `<li><h3>${esc(l.name)}</h3><span>${esc(l.address)} · ${esc(k.price)}, hafta içi ${esc(hours)}</span><a href="${esc(mapsUrl(l.mapQuery || l.address))}" rel="noopener"${trackAttrs("seo-harita", "SEO sayfasından haritada aç: " + l.name, { yer: l.name })}>Haritada aç</a></li>`).join("")}</ul></section>
 <section class="s-sec"><h2>Haftalık menü</h2>${note(`Çankaya Belediyesi kent lokantası menüsünü her hafta görsel olarak yayımlıyor: <a href="${esc(k.menuUrl)}" rel="noopener">Çankaya Belediyesi — Menülerimiz</a>.`)}</section>`,
     app: { screen: "cankaya-kent", ctaText: "Uygulamada aç" },
     faq: [
@@ -693,7 +698,8 @@ function milletPage(D) {
   return {
     key: "millet",
     path: "/millet-kutuphanesi-corba-saatleri/",
-    title: "Millet Kütüphanesi Çorba ve Kek Saatleri – Ücretsiz İkram",
+    // Search Console: "millet kütüphanesi yemek saatleri / yemek menüsü / ikram saatleri"
+    title: "Millet Kütüphanesi Çorba, Kek ve Yemek Saatleri – Ücretsiz İkram",
     description: `Cumhurbaşkanlığı Millet Kütüphanesi ücretsiz ikramları: çorba ${corba ? winText(corba) : ""}, kek ${kek ? winText(kek) : ""}, çay ve kahve 7/24. Nerede, hangi katta?`,
     h1: "Millet Kütüphanesi Çorba ve Kek Saatleri",
     lead: "Cumhurbaşkanlığı Millet Kütüphanesi'nde ders çalışan öğrencilere ücretsiz çorba, kek ve sıcak içecek ikramı yapılıyor. Saatler ve yer bilgisi aşağıda.",
@@ -708,6 +714,7 @@ ${note("İkram saatleri kütüphane tarafından değiştirilebilir; ziyaretten �
     faq: [
       ...(corba ? [{ q: "Millet Kütüphanesi çorba saat kaçta?", a: `Çorba ikramı ${winText(corba)} saatlerinde yapılır.` }] : []),
       ...(kek ? [{ q: "Millet Kütüphanesi kek saat kaçta?", a: `Kek ikramı gece ${winText(kek)} saatleri arasında yapılır.` }] : []),
+      ...(corba && kek ? [{ q: "Millet Kütüphanesi yemek ve ikram saatleri nedir?", a: `Ücretsiz ikram saatleri: çorba ${winText(corba)}, kek ${winText(kek)}${allDay.length ? ", çay ve kahve 7/24" : ""}. İkramlar ${m.subtitle} bölümünde yapılır.` }] : []),
       { q: "Millet Kütüphanesi'nde çay ve kahve ücretsiz mi?", a: allDay.length ? "Evet, sıcak içecek ikramı 7/24 ücretsizdir." : "Sıcak içecek ikramı yapılmaktadır." },
       { q: "Millet Kütüphanesi çorba ikramı hangi katta?", a: `İkramlar ${m.subtitle} bölümünde yapılır.` },
       { q: "Millet Kütüphanesi 7/24 açık mı?", a: "Evet, Cumhurbaşkanlığı Millet Kütüphanesi günün her saati açıktır; gece ders çalışanlara kek ve sıcak içecek ikramı yapılır." },

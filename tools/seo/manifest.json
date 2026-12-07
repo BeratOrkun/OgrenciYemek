@@ -1,7 +1,7 @@
 {
  "/": {
-  "hash": "de48de8f39a0a40c",
-  "updated": "2026-11-18"
+  "hash": "6e5a32b00c29fb2f",
+  "updated": "2026-12-08"
  },
  "/404.html": {
   "hash": "e4a00be14b89181a",
@@ -9,28 +9,28 @@
   "noindex": true
  },
  "/ankara-ogrenci-ucretsiz-yemek/": {
-  "hash": "7be527f461bb95dc",
-  "updated": "2026-12-07",
+  "hash": "7fe9e3d6a4760e4d",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/ankara-universite-yemek-listeleri/": {
-  "hash": "156a34fc5132fcc6",
-  "updated": "2026-11-18",
+  "hash": "011fa999e1199a0c",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/ankara-universitesi-yemek-listesi/": {
-  "hash": "c168455456b476c4",
-  "updated": "2026-12-07",
+  "hash": "7ad4f06d8425d124",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/cankaya-genclik-sofrasi/": {
-  "hash": "1cf77f07390a0c2d",
-  "updated": "2026-11-21",
+  "hash": "38a98adcfae3b0e5",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/cankaya-kent-lokantasi/": {
-  "hash": "0668a0674640982f",
-  "updated": "2026-11-18",
+  "hash": "f232ad9e05b54ff1",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/etimesgut-kent-lokantasi/": {
@@ -39,433 +39,433 @@
   "noindex": false
  },
  "/gazi-universitesi-yemek-listesi/": {
-  "hash": "25b3fc88d43fd088",
-  "updated": "2026-12-07",
+  "hash": "86232ebdd58a4003",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/genclik-sofrasi/": {
-  "hash": "113c0f0a1f0b782c",
-  "updated": "2026-11-18",
+  "hash": "de4cb1676ad5bc93",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/hacettepe-yemek-listesi/": {
-  "hash": "685854035d5b6769",
-  "updated": "2026-12-07",
+  "hash": "f6f20b34543d5779",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/": {
-  "hash": "54fa88cf9b85d14c",
-  "updated": "2026-12-07",
+  "hash": "22839aba073405ec",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/adana/": {
-  "hash": "9f2adea2c7519275",
-  "updated": "2026-12-07",
+  "hash": "aedaf346dc5953e3",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/adiyaman/": {
-  "hash": "d35452070793f2cc",
-  "updated": "2026-12-07",
+  "hash": "063a5b9553452d56",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/afyonkarahisar/": {
-  "hash": "e363cc48f0fcf327",
-  "updated": "2026-12-07",
+  "hash": "09a2eb734c6837e2",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/agri/": {
-  "hash": "cab077789ec7a81e",
-  "updated": "2026-12-07",
+  "hash": "23e46ce009468d13",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/aksaray/": {
-  "hash": "58cc925bb699c1b5",
-  "updated": "2026-12-07",
+  "hash": "70d6db39da6c8a18",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/amasya/": {
-  "hash": "6544d5a15add2ea0",
-  "updated": "2026-12-07",
+  "hash": "5856b20fcdfbb3d0",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/ankara/": {
-  "hash": "b8883f9e5c097f91",
-  "updated": "2026-12-07",
+  "hash": "d65ceffcc3101e67",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/antalya/": {
-  "hash": "6b77e522e2f6a0e4",
-  "updated": "2026-12-07",
+  "hash": "cd4a5c8bf8d5807e",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/ardahan/": {
-  "hash": "2b1fe6389abe6a1d",
-  "updated": "2026-12-07",
+  "hash": "6b1ee74147a56cbf",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/artvin/": {
-  "hash": "67215cd76a7ba481",
-  "updated": "2026-12-07",
+  "hash": "076e98dce4ff02ea",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/aydin/": {
-  "hash": "5ac5ac47b2feed63",
-  "updated": "2026-12-07",
+  "hash": "8ffa83aa14b02967",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/balikesir/": {
-  "hash": "46904dfceb324ca4",
-  "updated": "2026-12-07",
+  "hash": "40bde977cad3e579",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bartin/": {
-  "hash": "0e39bcc8eabd90c7",
-  "updated": "2026-12-07",
+  "hash": "fc668f19fd92ccf0",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/batman/": {
-  "hash": "aac0be75d22370ba",
-  "updated": "2026-12-07",
+  "hash": "3f69eda41fcf10ea",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bayburt/": {
-  "hash": "d7d92635196957c7",
-  "updated": "2026-12-07",
+  "hash": "33df0318916339e3",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bilecik/": {
-  "hash": "e3ab542c2df406ea",
-  "updated": "2026-12-07",
+  "hash": "bffe5580784e7af0",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bingol/": {
-  "hash": "e4e7600b79ad414e",
-  "updated": "2026-12-07",
+  "hash": "74417900142a6a62",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bitlis/": {
-  "hash": "ba27a43337ead42f",
-  "updated": "2026-12-07",
+  "hash": "8c8e8089379ef6b3",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bolu/": {
-  "hash": "282e82ad21764a93",
-  "updated": "2026-12-07",
+  "hash": "e4e67456ed3fa6f8",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/burdur/": {
-  "hash": "c211ea23ec05a334",
-  "updated": "2026-12-07",
+  "hash": "d367a2eb2cfa9d87",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/bursa/": {
-  "hash": "888812426e6af5d2",
-  "updated": "2026-12-07",
+  "hash": "ee24a83cba656249",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/canakkale/": {
-  "hash": "2184b46a6e2eb89a",
-  "updated": "2026-12-07",
+  "hash": "ea8aa1d2c21af43e",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/cankiri/": {
-  "hash": "9e19c752c0c9a6bc",
-  "updated": "2026-12-07",
+  "hash": "efb55d7da6b6433f",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/corum/": {
-  "hash": "8f897a606e93394f",
-  "updated": "2026-12-07",
+  "hash": "c898f85620e33b21",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/denizli/": {
-  "hash": "253c253e757faf6d",
-  "updated": "2026-12-07",
+  "hash": "a8d3769b1d24afb5",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/diyarbakir/": {
-  "hash": "b5da6e3f9b6b53b8",
-  "updated": "2026-12-07",
+  "hash": "db172efcc86fccc7",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/duzce/": {
-  "hash": "947d18fc5786e101",
-  "updated": "2026-12-07",
+  "hash": "22cef53dba2d4e77",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/edirne/": {
-  "hash": "57a937f6950a6b06",
-  "updated": "2026-12-07",
+  "hash": "1096e1232912cbe3",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/elazig/": {
-  "hash": "f5757a2d44466bcb",
-  "updated": "2026-12-07",
+  "hash": "462b2eba980a07dc",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/erzincan/": {
-  "hash": "72ba0296ac2c47b2",
-  "updated": "2026-12-07",
+  "hash": "4444baab3145802d",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/erzurum/": {
-  "hash": "686509ce8682ccf8",
-  "updated": "2026-12-07",
+  "hash": "083ee5c997febece",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/eskisehir/": {
-  "hash": "9b2a4511c2a7a265",
-  "updated": "2026-12-07",
+  "hash": "ff8101f4f48dc57b",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/gaziantep/": {
-  "hash": "1ca8bbf4a5eac7a8",
-  "updated": "2026-12-07",
+  "hash": "5f6c727d457dc097",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/giresun/": {
-  "hash": "dc55cfe92c6e71c5",
-  "updated": "2026-12-07",
+  "hash": "ae1157a3ae110ca6",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/gumushane/": {
-  "hash": "22707a32d88bc183",
-  "updated": "2026-12-07",
+  "hash": "98ec3bc466ba67b5",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/hakkari/": {
-  "hash": "1604b44c59dbf756",
-  "updated": "2026-12-07",
+  "hash": "d2c0a4154653be1c",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/hatay/": {
-  "hash": "dce0accf39017abb",
-  "updated": "2026-12-07",
+  "hash": "d00ea3285abef31c",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/igdir/": {
-  "hash": "2c1773eb4994781d",
-  "updated": "2026-12-07",
+  "hash": "118d2b26c80c4c42",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/isparta/": {
-  "hash": "62a45522a2509f59",
-  "updated": "2026-12-07",
+  "hash": "a13c5d0d0c0481ec",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/istanbul/": {
-  "hash": "4ec120e05b187832",
-  "updated": "2026-12-07",
+  "hash": "ab2c54c388c97084",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/izmir/": {
-  "hash": "78d95a3382c54a27",
-  "updated": "2026-12-07",
+  "hash": "8e0182f19b8efa34",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kahramanmaras/": {
-  "hash": "75df2bc8098d3ca1",
-  "updated": "2026-12-07",
+  "hash": "a5b7f77c6646d532",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/karabuk/": {
-  "hash": "ec073c2dff14e6a4",
-  "updated": "2026-12-07",
+  "hash": "706b506ec38f6768",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/karaman/": {
-  "hash": "a9bf225683af1a17",
-  "updated": "2026-12-07",
+  "hash": "2001226320ef81a8",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kars/": {
-  "hash": "82c53896b49f30ca",
-  "updated": "2026-12-07",
+  "hash": "b224a4ab2fa3697a",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kastamonu/": {
-  "hash": "ff689a43022a045e",
-  "updated": "2026-12-07",
+  "hash": "4905f29b1a7a6b38",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kayseri/": {
-  "hash": "41dac88a26dc16d3",
-  "updated": "2026-12-07",
+  "hash": "ce577cd9ebadae27",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kilis/": {
-  "hash": "15840ac2e12921b9",
-  "updated": "2026-12-07",
+  "hash": "db9b51e9bf7c437a",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kirikkale/": {
-  "hash": "0dc7ed2f98c66495",
-  "updated": "2026-12-07",
+  "hash": "88622c75a8d7e3c5",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kirklareli/": {
-  "hash": "3b6ea7d6962bb30c",
-  "updated": "2026-12-07",
+  "hash": "a4938cc48f3d9b3c",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kirsehir/": {
-  "hash": "f9845bbc1ccd80c6",
-  "updated": "2026-12-07",
+  "hash": "e5de3962c22ad6d7",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kocaeli/": {
-  "hash": "4404e5fb375b9da1",
-  "updated": "2026-12-07",
+  "hash": "e1e210a635d816a7",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/konya/": {
-  "hash": "166f81bb08afb173",
-  "updated": "2026-12-07",
+  "hash": "bdd716aa2aeacf74",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/kutahya/": {
-  "hash": "9b3e6a03b999062a",
-  "updated": "2026-12-07",
+  "hash": "2694ceccf002061a",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/malatya/": {
-  "hash": "0af2b655d7e1713e",
-  "updated": "2026-12-07",
+  "hash": "bf728f9def6ec2d2",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/manisa/": {
-  "hash": "be84ec3788468620",
-  "updated": "2026-12-07",
+  "hash": "4491414a48bf5218",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/mardin/": {
-  "hash": "ac42010dc02e6264",
-  "updated": "2026-12-07",
+  "hash": "7bf497439817eb5c",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/mersin/": {
-  "hash": "fd1d999f0d3c53a4",
-  "updated": "2026-12-07",
+  "hash": "c2ae8ccdcd044613",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/mugla/": {
-  "hash": "6e9565c9b7b0df76",
-  "updated": "2026-12-07",
+  "hash": "c4b4e9e9105a27d6",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/mus/": {
-  "hash": "c2f378f7b9460c97",
-  "updated": "2026-12-07",
+  "hash": "d8c319a52bdc17a1",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/nevsehir/": {
-  "hash": "08a462f220ac649d",
-  "updated": "2026-12-07",
+  "hash": "df2242439583dabc",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/nigde/": {
-  "hash": "64758165a2262af2",
-  "updated": "2026-12-07",
+  "hash": "61889a8691a14843",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/ordu/": {
-  "hash": "0917ccf2c9712a24",
-  "updated": "2026-12-07",
+  "hash": "7bff6b460605e5c4",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/osmaniye/": {
-  "hash": "cfc28e19a63d743b",
-  "updated": "2026-12-07",
+  "hash": "f083749eb9d67386",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/rize/": {
-  "hash": "8871da9f04e2c4d4",
-  "updated": "2026-12-07",
+  "hash": "94c71e1bb1d77ed9",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/sakarya/": {
-  "hash": "7f005579d5c1cf9a",
-  "updated": "2026-12-07",
+  "hash": "715c24aa44f1c32d",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/samsun/": {
-  "hash": "ae8334318ac136c0",
-  "updated": "2026-12-07",
+  "hash": "5ce949bad13e507f",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/sanliurfa/": {
-  "hash": "3d7fe33547688f13",
-  "updated": "2026-12-07",
+  "hash": "bc119ef39c2d4f10",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/siirt/": {
-  "hash": "605f6ee237ee28ef",
-  "updated": "2026-12-07",
+  "hash": "83e22433f1ae373a",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/sinop/": {
-  "hash": "9e7d56e839da1b64",
-  "updated": "2026-12-07",
+  "hash": "2ea273e752151726",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/sirnak/": {
-  "hash": "4369f333e4f92f38",
-  "updated": "2026-12-07",
+  "hash": "96f853f5b1c77a99",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/sivas/": {
-  "hash": "44975d9b6d29d99b",
-  "updated": "2026-12-07",
+  "hash": "b81d0b2bd513bd11",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/tekirdag/": {
-  "hash": "9291d42288576d79",
-  "updated": "2026-12-07",
+  "hash": "05b54dba7a2e0cd4",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/tokat/": {
-  "hash": "e3c2b75e62feeef1",
-  "updated": "2026-12-07",
+  "hash": "080890b4c529f9b6",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/trabzon/": {
-  "hash": "3a28ad4a402c1ee5",
-  "updated": "2026-12-07",
+  "hash": "ff12e25200ffb408",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/tunceli/": {
-  "hash": "d3526bc7b8be9a33",
-  "updated": "2026-12-07",
+  "hash": "cafcefe342e3fe29",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/usak/": {
-  "hash": "bbbeb9ed76d752a9",
-  "updated": "2026-12-07",
+  "hash": "a2c22d1039bf924b",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/van/": {
-  "hash": "d292fc2a27b87323",
-  "updated": "2026-12-07",
+  "hash": "0ee20ac65876404b",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/yalova/": {
-  "hash": "09dd0d1a817ada35",
-  "updated": "2026-12-07",
+  "hash": "7a6f63d5f83c469f",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/yozgat/": {
-  "hash": "3ff8edda599a9327",
-  "updated": "2026-12-07",
+  "hash": "571a0a9c1e8afefd",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/kyk-yemek-listesi/zonguldak/": {
-  "hash": "f796cf91f0d09c22",
-  "updated": "2026-12-07",
+  "hash": "12b0d836efd313fb",
+  "updated": "2026-12-08",
   "noindex": false
  },
  "/millet-kutuphanesi-corba-saatleri/": {
-  "hash": "64bafe2b434c9b3a",
-  "updated": "2026-11-18",
+  "hash": "fcf00739df0882fd",
+  "updated": "2026-12-08",
   "noindex": false
  }
 }

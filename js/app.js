@@ -67,10 +67,16 @@ var App = window.App = {
         // Karşılama ekranı yok; doğrudan ana ekran açılır
         this.showScreen('home');
 
-        // Derin bağlantı: /?ekran=kyk → ana ekranın üstüne o ekran açılır
-        // (geri tuşu ana ekrana döner). Yalnızca bilinen ekranlar kabul edilir.
+        // Derin bağlantı: /#ekran=kyk (SEO sayfaları) veya eski /?ekran=kyk → ana ekranın
+        // üstüne o ekran açılır (geri tuşu ana ekrana döner). Yalnızca bilinen ekranlar.
         try {
-            const ekran = new URLSearchParams(window.location.search).get('ekran');
+            let ekran = new URLSearchParams(window.location.search).get('ekran');
+            const hashEkran = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('ekran');
+            if (!ekran && hashEkran) {
+                ekran = hashEkran;
+                // Parçayı adresten sil: yenilemede/paylaşımda tekrar o ekran açılmasın
+                this._safeHistoryReplace({ oyScreen: 'home', oyDepth: 0 }, '', window.location.pathname + window.location.search);
+            }
             if (ekran && this.DEEP_LINK_SCREENS.includes(ekran)) {
                 try { if (window.OYAnalytics) window.OYAnalytics.derinBaglanti(ekran); } catch { /* yoksay */ }
                 this.showScreen(ekran);

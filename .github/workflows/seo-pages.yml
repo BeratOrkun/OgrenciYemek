@@ -5,11 +5,13 @@ name: SEO sayfalarını güncelle
 # otomatik yayınladığı için değişen sayfalar dakikalar içinde canlıya çıkar.
 on:
   schedule:
-    # İstanbul saatiyle 00:20, 06:20, 11:20, 16:20 (UTC = İstanbul − 3)
-    - cron: "20 21 * * *"
-    - cron: "20 3 * * *"
-    - cron: "20 8 * * *"
-    - cron: "20 13 * * *"
+    # Her saat başı +20 dk. Eskiden günde 4 kez çalışıyordu: gece 00:20 derlemesi
+    # yeni günün KYK verisi gelmeden çalışıyor ve 77 ilin sayfası, bir sonraki
+    # derlemeye kadar (5–15 saat) "henüz yayımlanmadı" kalıyordu. Kaynak depolar
+    # (kyk-yemek-api, uniyemekscrapper) GitHub gecikmesiyle saatler sonra
+    # güncelleniyor; saatlik derleme yeni veriyi en geç ~1 saatte sayfaya taşır.
+    # Veri değişmediyse commit atılmaz (sayfalar yalnızca tarihe bağlı).
+    - cron: "20 * * * *"
   workflow_dispatch: {}
   push:
     branches: [main]

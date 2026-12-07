@@ -672,6 +672,26 @@ var Screens = window.Screens = {
             `;
         }
 
+        // "Yediklerim": KYK yalnızca öğün toplamını yayımlıyor → öğün olarak eklenir.
+        // Tahmini (yedek) menüde kalori kesin olmadığından "bilinmiyor" sayılır.
+        const yd = window.Yedim;
+        const ydCity = Store.get('oy_city') || 'Ankara';
+        const ydBar = (meal, cls, fallbackTitle) => {
+            if (!yd || !meal || !this.currentKYKDate) return '';
+            const kcal = options.estimated ? null : parseInt(String(meal.calories || '').replace(/\D+/g, ''), 10);
+            const key = yd.register({
+                day: this.currentKYKDate,
+                grp: `kyk-${this._slugifyCity(ydCity)}:${cls}`,
+                src: 'kyk',
+                place: `KYK ${ydCity}`,
+                meal: cls === 'breakfast' ? 'Kahvaltı' : 'Akşam',
+                mode: 'meal',
+                items: (meal.items || []).map(d => ({ name: d.name, kcal: null })),
+                total: Number.isFinite(kcal) ? kcal : null
+            });
+            return key ? yd.bar(key) : '';
+        };
+
         const section = (meal, cls, emoji, fallbackTitle, fallbackHours) => {
             if (!meal) {
                 return `
@@ -698,6 +718,7 @@ var Screens = window.Screens = {
                     <div class="kyk-dish-list">
                         ${(meal.items || []).map(dish => this._renderKYKDishRow(dish)).join('')}
                     </div>
+                    ${ydBar(meal, cls, fallbackTitle)}
                 </div>
             `;
         };
@@ -855,6 +876,14 @@ var Screens = window.Screens = {
                     <div class="gs-dish-list">
                         ${data.today.items.map(d => this._renderGenclikDishRow(d)).join('')}
                     </div>
+                    ${this._ydMealBar({
+                        day: this._genclikDay(data),
+                        grp: 'genclik:aksam',
+                        src: 'genclik-sofrasi',
+                        place: 'Gençlik Sofrası',
+                        meal: 'Akşam',
+                        items: data.today.items.map(d => this._niceDish(d))
+                    })}
                     <div class="gs-board-foot">Afiyet olsun!</div>
                 </div>
             `;
@@ -1095,6 +1124,14 @@ var Screens = window.Screens = {
                     <div class="gs-dish-list">
                         ${today.items.map(d => this._renderGenclikDishRow(d)).join('')}
                     </div>
+                    ${this._ydMealBar({
+                        day: today.date,
+                        grp: `${data.analyticsKey || 'cankaya'}:aksam`,
+                        src: data.analyticsKey || 'cankaya',
+                        place: data.title,
+                        meal: 'Akşam',
+                        items: today.items.map(d => this._niceDish(d))
+                    })}
                     ${todayMenuNote ? `<div class="gs-board-foot">${esc(todayMenuNote)}</div>` : ''}
                 </div>
             ` : ''}
@@ -1179,7 +1216,67 @@ var Screens = window.Screens = {
                     <p class="service-card-desc">${service.description}</p>
                 </div>
             `).join('')}
+
+            ${this._ydPickCard({
+                day: this._todayStr(),
+                grp: 'millet:ikram',
+                src: 'millet-kutuphanesi',
+                place: 'Millet Kütüphanesi',
+                meal: 'İkram',
+                items: data.services.map(sv => ({ name: sv.shortName || sv.name, icon: sv.icon }))
+            })}
         `;
+    },
+
+    // -------------------------------------------------------
+    // "Yediklerim" yardımcıları (js/yedim.js)
+    // -------------------------------------------------------
+
+    // Kalorisi yayımlanmayan yerlerde tüm öğünü tek dokunuşla ekleme butonu
+    _ydMealBar({ day, grp, src, place, meal, items }) {
+        const yd = window.Yedim;
+        if (!yd || !day) return '';
+        const key = yd.register({
+            day, grp, src, place, meal, mode: 'meal',
+            items: (items || []).map(name => ({ name, kcal: null })),
+            total: null
+        });
+        return key ? yd.bar(key) : '';
+    },
+
+    // Seçilebilir satır listesi (kalori bilinmiyor) + özet çubuğu
+    _ydPickCard({ day, grp, src, place, meal, items }) {
+        const yd = window.Yedim;
+        if (!yd || !day) return '';
+        const key = yd.register({
+            day, grp, src, place, meal, mode: 'items',
+            items: items.map(i => ({ name: i.name, kcal: null }))
+        });
+        if (!key) return '';
+        return `
+            <div class="section-title">Yediklerine ekle</div>
+            <div class="yd-pick-card mb-lg">
+                ${items.map((it, idx) => {
+                    const attrs = yd.itemAttrs(key, idx);
+                    const on = attrs.includes('aria-checked="true"');
+                    return `
+                    <div class="yd-pick-row${attrs ? ' yd-pick' : ''}${on ? ' yd-on' : ''}"${attrs}>
+                        <span class="yd-pick-icon" aria-hidden="true">${this._esc(it.icon || '🍽️')}</span>
+                        <span class="yd-pick-name">${this._esc(it.name)}</span>
+                        ${yd.itemSide(key, idx)}
+                    </div>`;
+                }).join('')}
+                ${yd.bar(key)}
+            </div>
+        `;
+    },
+
+    // Gençlik Sofrası sayfasındaki "bugün" kutusunun hangi güne ait olduğu.
+    // Tarih okunamazsa yalnızca taze (önbellek olmayan) veride bugün sayılır.
+    _genclikDay(data) {
+        const iso = data.today && data.today.dateISO ? String(data.today.dateISO).slice(0, 10) : '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+        return (data.stale || data.fromCache) ? null : this._todayStr();
     }
 };
 

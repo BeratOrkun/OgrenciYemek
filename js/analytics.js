@@ -362,6 +362,14 @@
         'etimesgut-kent-lokantasi': 'Etimesgut Kent Lokantası'
     };
 
+    // "Yediklerim" kullanımı — yalnızca eylem ve kaynak sayılır,
+    // yemek adı / kalori gibi kişisel kayıt içeriği asla gönderilmez.
+    function yedim(eylem, kaynak) {
+        if (!eylem) return;
+        var k = kisaAd(kaynak || 'genel') || 'genel';
+        olay('yedim/' + kisaAd(eylem) + '/' + k, 'Yediklerim: ' + eylem, { eylem: String(eylem), kaynak: k });
+    }
+
     function simdiAcikTiklandi(kaynak, gorunenAd) {
         if (!kaynak || !SIMDI_ACIK_KAYNAKLAR[kaynak]) return;
         var etiket = SIMDI_ACIK_KAYNAKLAR[kaynak];
@@ -584,7 +592,8 @@
         menuLinkiTiklandi: menuLinkiTiklandi,
         resmiMenuLinkiTiklandi: resmiMenuLinkiTiklandi,
         simdiAcikTiklandi: simdiAcikTiklandi,
-        derinBaglanti: derinBaglanti
+        derinBaglanti: derinBaglanti,
+        yedim: yedim
     };
 
     var baslatildi = false;

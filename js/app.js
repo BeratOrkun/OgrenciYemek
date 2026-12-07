@@ -64,6 +64,11 @@ var App = window.App = {
             if (window.NowOpen) NowOpen.init();
         } catch { /* kart yoksa uygulama yine çalışır */ }
 
+        // "Yediklerim" günlüğü (yalnızca bu cihazda)
+        try {
+            if (window.Yedim) Yedim.init();
+        } catch { /* günlük yoksa uygulama yine çalışır */ }
+
         // Karşılama ekranı yok; doğrudan ana ekran açılır
         this.showScreen('home');
 
@@ -411,6 +416,13 @@ var App = window.App = {
             console.error('Şu an açık kartı çizilemedi:', err);
         }
 
+        // "Bugün yediklerim" kartı
+        try {
+            if (window.Yedim) Yedim.renderHome();
+        } catch (err) {
+            console.error('Yediklerim kartı çizilemedi:', err);
+        }
+
         // Üstteki üniversite seçim butonu
         const bar = document.getElementById('uni-select-bar');
         const valueEl = document.getElementById('uni-select-value');
@@ -600,6 +612,10 @@ window.addEventListener('popstate', (e) => {
     App._historyDepth = (e.state && e.state.oyDepth) || 0;
 
     // Modal açıksa onu kapat ve burada dur
+    if (window.Yedim && Yedim.isOpen) {
+        Yedim.close(true);
+        return;
+    }
     if (App.uniPickerOpen) {
         App.closeUniPicker(true);
         return;

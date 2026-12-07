@@ -42,6 +42,7 @@ var UniMenus = window.UniMenus = {
             locationStoreKey: 'oy_hu_loc',
             file: (loc) => `hacettepe-${loc}.json`,
             meals: ['sabah', 'ogle', 'aksam', 'vegan'],
+            itemKcal: true, // yemek yemek kalori yayımlıyor (kahvaltı hariç)
             officialUrl: 'https://beslenme.hacettepe.edu.tr/',
             sourceNote: 'Kaynak: beslenme.hacettepe.edu.tr · Menü zorunlu hallerde değişebilir.'
         },
@@ -53,6 +54,7 @@ var UniMenus = window.UniMenus = {
             locations: null,
             file: () => 'anku.json',
             meals: ['ogle'],
+            itemKcal: true, // yemek yemek kalori yayımlıyor
             officialUrl: 'https://sks.ankara.edu.tr/yemek-hizmetleri-2/',
             sourceNote: 'Kaynak: Ankara Üniversitesi SKS aylık menüsü · Kalori değerleri yaklaşıktır.'
         }
@@ -525,6 +527,21 @@ var UniMenus = window.UniMenus = {
         } else {
             const meta = [meal.time ? `⏰ ${esc(meal.time)}` : '', cfg.meals.length > 1 ? esc(this.MEAL_LABELS[st.meal]) : '']
                 .filter(Boolean).join(' · ');
+            // "Yediklerim": Hacettepe/Ankü yemek yemek kalori yayımlar → tek tek seçilir.
+            // Gazi yalnızca öğün toplamını yayımlar → öğün olarak eklenir.
+            const yd = window.Yedim;
+            const ydMode = cfg.itemKcal ? 'items' : 'meal';
+            const locName = cfg.locations ? (cfg.locations.find(l => l.id === this._location(uni)) || {}).name : null;
+            const ydKey = yd ? yd.register({
+                day: sel,
+                grp: `${uni}${cfg.locations ? '-' + this._location(uni) : ''}:${st.meal}`,
+                src: uni,
+                place: locName ? `${cfg.shortTitle} · ${locName}` : cfg.shortTitle,
+                meal: this.MEAL_LABELS[st.meal],
+                mode: ydMode,
+                items: meal.items.map(it => ({ name: it.name, kcal: it.kcal })),
+                total: meal.totalKcal
+            }) : null;
             card = `
                 <div class="gz-card">
                     <div class="gz-card-head">
@@ -535,23 +552,27 @@ var UniMenus = window.UniMenus = {
                         </div>
                         ${meal.totalKcal ? `<span class="kyk-calorie-badge">🔥 ${meal.totalKcal} kcal</span>` : ''}
                     </div>
-                    <div class="gz-dishes">
-                        ${meal.items.map(it => {
+                    <div class="gz-dishes${ydKey && ydMode === 'items' ? ' yd-pickable' : ''}">
+                        ${meal.items.map((it, idx) => {
                             const kind = this._kind(it.category, st.meal);
                             const label = this._niceCategory(it.category);
                             const allergens = [...new Set(it.allergens.map(a => this._allergenShort(a)))];
+                            const pick = ydKey && ydMode === 'items';
+                            const attrs = pick ? yd.itemAttrs(ydKey, idx) : ''; // gelecek günde boş
+                            const on = attrs.includes('aria-checked="true"');
                             return `
-                            <div class="gz-dish" data-kind="${kind}">
+                            <div class="gz-dish${attrs ? ' yd-pick' : ''}${on ? ' yd-on' : ''}" data-kind="${kind}"${attrs}>
                                 <span class="gz-dish-icon" aria-hidden="true">${window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'}</span>
                                 <span class="gz-dish-text">
                                     <span class="gz-dish-name">${esc(it.name)}</span>
                                     ${label ? `<span class="gz-dish-label">${esc(label)}</span>` : ''}
                                     ${allergens.length ? `<span class="um-allergens">Alerjen: ${esc(allergens.join(', '))}</span>` : ''}
                                 </span>
-                                ${it.kcal ? `<span class="um-kcal">${it.kcal} kcal</span>` : ''}
+                                ${pick ? yd.itemSide(ydKey, idx) : (it.kcal ? `<span class="um-kcal">${it.kcal} kcal</span>` : '')}
                             </div>`;
                         }).join('')}
                     </div>
+                    ${ydKey ? yd.bar(ydKey) : ''}
                 </div>`;
         }
 

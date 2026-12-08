@@ -418,6 +418,12 @@
             { sayfa: b.baslik, uygulamadaMenuVardi: menuVardi ? 'evet' : 'hayir' });
     }
 
+    // "Menüyü indir" (Instagram 3:4 görsel) — yalnızca üniversite sayılır
+    function menuGorseli(uni) {
+        var k = kisaAd(uni || 'genel') || 'genel';
+        olay('menu-gorsel/' + k, 'Menü görseli indirildi: ' + k, { universite: k });
+    }
+
     // Instagram takip kartına tıklandığında
     function instagramTiklandi() {
         olay('instagram-tiklama', 'Instagram takip kartına tıklandı', { hesap: '@ogrenciyemek.com_' });
@@ -593,7 +599,8 @@
         resmiMenuLinkiTiklandi: resmiMenuLinkiTiklandi,
         simdiAcikTiklandi: simdiAcikTiklandi,
         derinBaglanti: derinBaglanti,
-        yedim: yedim
+        yedim: yedim,
+        menuGorseli: menuGorseli
     };
 
     var baslatildi = false;

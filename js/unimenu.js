@@ -559,7 +559,7 @@ var UniMenus = window.UniMenus = {
                         </div>
                         ${meal.totalKcal ? `<span class="kyk-calorie-badge">🔥 ${meal.totalKcal} kcal</span>` : ''}
                     </div>
-                    <div class="gz-dishes${ydKey && ydMode === 'items' ? ' yd-pickable' : ''}">
+                    <div class="gz-dishes${ydKey && ydMode === 'items' ? ' yd-pickable' : ''}${meal.items.some(it => it.image) ? ' has-imgs' : ''}">
                         ${meal.items.map((it, idx) => {
                             const kind = this._kind(it.category, st.meal);
                             const label = this._niceCategory(it.category);
@@ -570,7 +570,7 @@ var UniMenus = window.UniMenus = {
                             return `
                             <div class="gz-dish${attrs ? ' yd-pick' : ''}${on ? ' yd-on' : ''}" data-kind="${kind}"${attrs}>
                                 <span class="gz-dish-icon${it.image ? ' has-img' : ''}" aria-hidden="true">${window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'}${it.image
-                                    ? `<img class="gz-dish-img" src="${this.ASSET_BASE}${it.image}" alt="" width="48" height="48" loading="lazy" decoding="async" crossorigin="anonymous" onerror="this.parentNode.classList.remove('has-img');this.remove()">`
+                                    ? `<img class="gz-dish-img" src="${this.ASSET_BASE}${it.image}" alt="" width="64" height="64" loading="lazy" decoding="async" crossorigin="anonymous" onerror="this.parentNode.classList.remove('has-img');this.remove()">`
                                     : ''}</span>
                                 <span class="gz-dish-text">
                                     <span class="gz-dish-name">${esc(it.name)}</span>
@@ -582,7 +582,10 @@ var UniMenus = window.UniMenus = {
                         }).join('')}
                     </div>
                     ${ydKey ? yd.bar(ydKey) : ''}
-                </div>`;
+                </div>
+                <button type="button" class="btn btn-secondary btn-full um-shot-btn" onclick="UniMenus.downloadImage('${uni}', this)">
+                    📥 Menüyü indir <span class="um-shot-hint">Instagram 3:4</span>
+                </button>`;
         }
 
         body.innerHTML = `
@@ -601,6 +604,311 @@ var UniMenus = window.UniMenus = {
         // Görsel gösterildiyse kaynak/lisans bağlantısı görünsün
         const credit = document.getElementById('um-img-credit');
         if (credit) credit.hidden = !body.querySelector('.gz-dish-img');
+    },
+
+    // ---------------------------------------------------
+    // Menüyü indir: ekrandaki öğün kartı 1080×1440 (Instagram 3:4) görsel
+    // olarak çizilir. Ekran görüntüsü yerine canvas'a yeniden çizilir; böylece
+    // her telefonda aynı boyut/kalite çıkar ve kırpma gerekmez.
+    // ---------------------------------------------------
+    SHOT_W: 1080,
+    SHOT_H: 1440,
+    SHOT_KIND: {
+        corba:    ['#fb923c', 'rgba(251,146,60,0.22)'],
+        ana:      ['#f87171', 'rgba(248,113,113,0.22)'],
+        yardimci: ['#facc15', 'rgba(250,204,21,0.20)'],
+        tatli:    ['#f472b6', 'rgba(244,114,182,0.22)']
+    },
+
+    _shotInfo(uni) {
+        const cfg = this.UNIS[uni];
+        const st = this._state[uni];
+        const data = cfg && st && (this._files[this._fileFor(uni)] || this.peek(uni, this._fileFor(uni)));
+        const day = data && st.date && data.days[st.date];
+        const meal = day && !day.holiday && !day.invalid && day.meals[st.meal];
+        if (!meal || !meal.items.length) return null;
+        const loc = cfg.locations ? (cfg.locations.find(l => l.id === this._location(uni)) || {}).name : null;
+        const mealName = { sabah: 'Kahvaltı', vegan: 'Vegan Menü' }[st.meal] || `${this.MEAL_LABELS[st.meal]} Yemeği`;
+        return {
+            uni, date: st.date, mealKey: st.meal,
+            place: cfg.title + (loc ? ` · ${loc}` : ''),
+            dateText: this._label(st.date),
+            meta: [mealName, meal.time].filter(Boolean).join(' · '),
+            total: meal.totalKcal || null,
+            items: meal.items.map(it => ({
+                name: it.name,
+                label: this._niceCategory(it.category),
+                kind: this._kind(it.category, st.meal),
+                kcal: it.kcal,
+                image: it.image ? this.ASSET_BASE + it.image : null,
+                icon: window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'
+            }))
+        };
+    },
+
+    _shotLoadImg(src) {
+        return new Promise(resolve => {
+            if (!src) return resolve(null);
+            const img = new Image();
+            const done = (v) => { clearTimeout(t); resolve(v); };
+            const t = setTimeout(() => done(null), 7000);
+            img.crossOrigin = 'anonymous';
+            img.onload = () => done(img.naturalWidth ? img : null);
+            img.onerror = () => done(null);
+            img.src = src;
+        });
+    },
+
+    _shotRound(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+        else {
+            ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+        }
+    },
+
+    // Metni en fazla maxLines satıra sığdırır; sığmazsa yazıyı küçültür
+    _shotFit(ctx, text, maxW, weight, size, minSize, maxLines) {
+        const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
+        for (let fs = size; fs >= minSize; fs -= 2) {
+            ctx.font = `${weight} ${fs}px ${FONT}`;
+            const words = text.split(' ');
+            const lines = [];
+            let cur = '';
+            let ok = true;
+            for (const w of words) {
+                const next = cur ? cur + ' ' + w : w;
+                if (ctx.measureText(next).width <= maxW) cur = next;
+                else {
+                    if (!cur || ctx.measureText(w).width > maxW) { ok = false; break; }
+                    lines.push(cur); cur = w;
+                }
+            }
+            if (cur) lines.push(cur);
+            if (ok && lines.length <= maxLines) return { lines, size: fs };
+        }
+        // Son çare: en küçük boyutta, taşan kısım "…" ile kesilir
+        ctx.font = `${weight} ${minSize}px ${FONT}`;
+        let t = text;
+        while (t.length > 1 && ctx.measureText(t + '…').width > maxW * maxLines) t = t.slice(0, -1);
+        return this._shotFit(ctx, t + '…', maxW, weight, minSize, minSize - 1, maxLines + 1);
+    },
+
+    async _shotCanvas(info) {
+        const W = this.SHOT_W, H = this.SHOT_H, P = 72;
+        const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
+        const EMOJI = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+        try {
+            if (document.fonts && document.fonts.load) {
+                await Promise.race([
+                    Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px Inter`, 'ÖğrenciYemek çşı'))),
+                    new Promise(r => setTimeout(r, 2500))
+                ]);
+            }
+        } catch { /* sistem yazı tipiyle devam */ }
+        const imgs = await Promise.all(info.items.map(it => this._shotLoadImg(it.image)));
+
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        const setLS = (v) => { if ('letterSpacing' in ctx) ctx.letterSpacing = v; };
+
+        // Arka plan (uygulamanın koyu mor teması)
+        let g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0b0a18'); g.addColorStop(0.55, '#140f28'); g.addColorStop(1, '#1d1236');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        g = ctx.createRadialGradient(W - 120, 60, 0, W - 120, 60, 620);
+        g.addColorStop(0, 'rgba(249,115,22,0.20)'); g.addColorStop(1, 'rgba(249,115,22,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        g = ctx.createRadialGradient(60, H - 80, 0, 60, H - 80, 700);
+        g.addColorStop(0, 'rgba(168,85,247,0.16)'); g.addColorStop(1, 'rgba(168,85,247,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        // Başlık
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f97316';
+        setLS('3px');
+        const place = this._shotFit(ctx, info.place.toLocaleUpperCase('tr'), W - 2 * P, 700, 34, 24, 1);
+        ctx.font = `700 ${place.size}px ${FONT}`;
+        ctx.fillText(place.lines[0], P, P + 34);
+        setLS('0px');
+
+        let badgeW = 0;
+        if (info.total) {
+            const txt = `${info.total} kcal`;
+            ctx.font = `700 34px ${FONT}`;
+            badgeW = ctx.measureText(txt).width + 46 + 44;
+            const bx = W - P - badgeW, by = P + 70, bh = 68;
+            this._shotRound(ctx, bx, by, badgeW, bh, 34);
+            ctx.fillStyle = 'rgba(249,115,22,0.16)'; ctx.fill();
+            ctx.strokeStyle = 'rgba(249,115,22,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = `30px ${EMOJI}`; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+            ctx.fillText('🔥', bx + 22, by + bh / 2 + 2);
+            ctx.font = `700 34px ${FONT}`; ctx.fillStyle = '#fdba74';
+            ctx.fillText(txt, bx + 66, by + bh / 2 + 1);
+            ctx.textBaseline = 'alphabetic';
+        }
+        const title = this._shotFit(ctx, info.dateText, W - 2 * P - (badgeW ? badgeW + 24 : 0), 800, 80, 56, 1);
+        ctx.font = `800 ${title.size}px ${FONT}`;
+        ctx.fillStyle = '#f5f5fa';
+        ctx.fillText(title.lines[0], P, P + 132);
+        ctx.font = `500 34px ${FONT}`;
+        ctx.fillStyle = '#a1a1b5';
+        ctx.fillText(info.meta, P, P + 190);
+
+        // Yemekler
+        const top = P + 238, bottom = H - 150;
+        const n = info.items.length;
+        const gap = n > 6 ? 14 : 20;
+        const rowH = Math.min(196, (bottom - top - gap * (n - 1)) / n);
+        const y0 = top + Math.max(0, ((bottom - top) - (rowH * n + gap * (n - 1))) / 2);
+        const anyKcal = info.items.some(it => it.kcal);
+        info.items.forEach((it, i) => {
+            const y = y0 + i * (rowH + gap);
+            const [col, bg] = this.SHOT_KIND[it.kind] || ['#a1a1b5', 'rgba(255,255,255,0.07)'];
+            this._shotRound(ctx, P, y, W - 2 * P, rowH, 28);
+            const rg = ctx.createLinearGradient(P, 0, W - P, 0);
+            rg.addColorStop(0, bg); rg.addColorStop(0.7, 'rgba(255,255,255,0.045)');
+            ctx.fillStyle = rg; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.save();
+            this._shotRound(ctx, P, y, W - 2 * P, rowH, 28); ctx.clip();
+            ctx.fillStyle = col; ctx.fillRect(P, y, 8, rowH);
+            ctx.restore();
+
+            const pad = Math.round(rowH * 0.1);
+            const s = rowH - 2 * pad;
+            const ix = P + 8 + pad + 6, iy = y + pad;
+            ctx.save();
+            this._shotRound(ctx, ix, iy, s, s, Math.round(s * 0.2));
+            ctx.clip();
+            if (imgs[i]) {
+                const im = imgs[i];
+                const k = Math.max(s / im.naturalWidth, s / im.naturalHeight);
+                const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(im, ix + (s - dw) / 2, iy + (s - dh) / 2, dw, dh);
+            } else {
+                ctx.fillStyle = bg; ctx.fillRect(ix, iy, s, s);
+                ctx.font = `${Math.round(s * 0.5)}px ${EMOJI}`;
+                ctx.fillStyle = '#fff'; // renkli emoji dolgu saydamlığını alır
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(it.icon, ix + s / 2, iy + s / 2 + s * 0.04);
+                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            }
+            ctx.restore();
+
+            const tx = ix + s + 32;
+            let kcalW = 0;
+            if (it.kcal) {
+                ctx.font = `600 ${Math.round(Math.min(34, rowH * 0.19))}px ${FONT}`;
+                kcalW = ctx.measureText(`${it.kcal} kcal`).width;
+                ctx.fillStyle = '#c4c4d4'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${it.kcal} kcal`, W - P - 32, y + rowH / 2);
+                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            }
+            const maxW = W - P - 32 - (anyKcal ? Math.max(kcalW, 120) + 24 : 0) - tx;
+            const nameSize = Math.round(Math.min(46, Math.max(30, rowH * 0.235)));
+            const nm = this._shotFit(ctx, it.name, maxW, 700, nameSize, Math.max(24, nameSize - 12), 2);
+            const lblSize = Math.round(Math.min(30, nm.size * 0.68));
+            const lh = nm.size * 1.18;
+            const blockH = nm.lines.length * lh + (it.label ? lblSize * 1.45 : 0);
+            let ty = y + (rowH - blockH) / 2 + nm.size * 0.92;
+            ctx.font = `700 ${nm.size}px ${FONT}`;
+            ctx.fillStyle = '#f5f5fa';
+            nm.lines.forEach(line => { ctx.fillText(line, tx, ty); ty += lh; });
+            if (it.label) {
+                ctx.font = `600 ${lblSize}px ${FONT}`;
+                ctx.fillStyle = col;
+                ctx.fillText(it.label, tx, ty - lh + nm.size * 0.35 + lblSize * 1.2);
+            }
+        });
+
+        // Alt bilgi
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillRect(P, H - 118, W - 2 * P, 2);
+        ctx.font = `800 40px ${FONT}`;
+        ctx.fillStyle = '#f97316';
+        ctx.fillText('ogrenciyemek.com', P, H - 54);
+        ctx.font = `500 22px ${FONT}`;
+        ctx.fillStyle = '#7c7c92';
+        ctx.textAlign = 'right';
+        if (imgs.some(Boolean)) {
+            ctx.fillText('Görseller temsilidir · Wikimedia Commons', W - P, H - 74);
+            ctx.fillText('Menü zorunlu hallerde değişebilir', W - P, H - 44);
+        } else {
+            ctx.fillText('Menü zorunlu hallerde değişebilir', W - P, H - 58);
+        }
+        ctx.textAlign = 'left';
+        return c;
+    },
+
+    _isIOS() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    },
+
+    async downloadImage(uni, btn) {
+        const info = this._shotInfo(uni);
+        if (!info || this._shotBusy) return;
+        this._shotBusy = true;
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Hazırlanıyor…'; }
+        try {
+            const canvas = await this._shotCanvas(info);
+            const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92));
+            const name = `ogrenciyemek-${uni}-${info.date}-${info.mealKey}.jpg`;
+            const file = new File([blob], name, { type: 'image/jpeg' });
+            try { if (window.OYAnalytics && OYAnalytics.menuGorseli) OYAnalytics.menuGorseli(uni); } catch { /* sayaç */ }
+
+            // iPhone: indirilen dosya Fotoğraflar'a değil Dosyalar'a gider →
+            // paylaşım menüsü ("Görüntüyü Kaydet" / Instagram) kullanılır.
+            if (this._isIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try { await navigator.share({ files: [file] }); return; }
+                catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                    // Dokunma izni beklerken düştüyse önizleme + yeni dokunuşla paylaş
+                    this._shotPreview(blob, file);
+                    return;
+                }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = name; a.rel = 'noopener';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            if (window.Yedim && Yedim.toast) Yedim.toast('Menü görseli indirildi (1080×1440)');
+        } catch (e) {
+            if (window.Yedim && Yedim.toast) Yedim.toast('Görsel oluşturulamadı, tekrar dene.');
+        } finally {
+            this._shotBusy = false;
+            if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = oldHtml; }
+        }
+    },
+
+    _shotPreview(blob, file) {
+        const url = URL.createObjectURL(blob);
+        const wrap = document.createElement('div');
+        wrap.className = 'um-shot-overlay';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-label', 'Menü görseli');
+        wrap.innerHTML = `
+            <img src="${url}" alt="Menü görseli">
+            <p class="um-shot-tip">Görsele basılı tut → “Fotoğraflara Ekle” ya da aşağıdan paylaş.</p>
+            <div class="um-shot-actions">
+                <button type="button" class="btn btn-primary" data-act="share">Kaydet / Paylaş</button>
+                <button type="button" class="btn btn-secondary" data-act="close">Kapat</button>
+            </div>`;
+        const close = () => { wrap.remove(); URL.revokeObjectURL(url); };
+        wrap.addEventListener('click', async (ev) => {
+            const act = ev.target.closest('[data-act]');
+            if (ev.target === wrap || (act && act.dataset.act === 'close')) return close();
+            if (act && act.dataset.act === 'share') {
+                try { await navigator.share({ files: [file] }); close(); } catch { /* iptal */ }
+            }
+        });
+        document.body.appendChild(wrap);
     }
 };
 

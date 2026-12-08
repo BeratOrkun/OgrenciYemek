@@ -4759,10 +4759,18 @@ a.menu-card:focus-visible {
 /* --- Yemek görselleri (temsili, uniyemekscrapper/img/yemek) --- */
 .gz-dish-icon { position: relative; overflow: hidden; }
 
+/* Kartta görsel varsa tüm ikonlar aynı boyda (görselsiz satırda büyük emoji) */
+.gz-dishes.has-imgs .gz-dish-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    font-size: 1.7rem;
+}
+
 .gz-dish-icon.has-img {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
     font-size: 0; /* emoji yalnızca görsel yüklenemezse görünür */
 }
 
@@ -4777,3 +4785,30 @@ a.menu-card:focus-visible {
 
 .um-img-credit { margin-top: -6px; }
 .um-img-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* --- Menüyü indir (Instagram 3:4 görsel) --- */
+.um-shot-btn { margin-top: var(--space-md); gap: 8px; }
+.um-shot-hint { font-size: 0.72rem; font-weight: 600; opacity: 0.6; }
+
+.um-shot-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.86);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+.um-shot-overlay img {
+    max-width: 100%;
+    max-height: 68vh;
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    -webkit-touch-callout: default;
+}
+.um-shot-tip { color: var(--text-secondary); font-size: 0.82rem; text-align: center; margin: 0; }
+.um-shot-actions { display: flex; gap: 10px; }

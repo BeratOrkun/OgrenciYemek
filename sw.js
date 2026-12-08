@@ -1,5 +1,5 @@
 // ÖğrenciYemek Service Worker
-const CACHE_NAME = 'ogrenciyemek-v50';
+const CACHE_NAME = 'ogrenciyemek-v51';
 // Yemek görselleri (uniyemekscrapper/img/yemek/*.webp) ayrı, sürümden bağımsız
 // önbellekte durur: uygulama güncellense de yeniden indirilmez.
 const IMG_CACHE = 'oy-yemek-img-v1';
@@ -12,23 +12,23 @@ const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './css/style.css',
-    './css/style.css?v=50',
+    './css/style.css?v=51',
     './js/storage.js',
-    './js/storage.js?v=50',
+    './js/storage.js?v=51',
     './js/analytics.js',
-    './js/analytics.js?v=50',
+    './js/analytics.js?v=51',
     './js/app.js',
-    './js/app.js?v=50',
+    './js/app.js?v=51',
     './js/data.js',
-    './js/data.js?v=50',
+    './js/data.js?v=51',
     './js/screens.js',
-    './js/screens.js?v=50',
+    './js/screens.js?v=51',
     './js/unimenu.js',
-    './js/unimenu.js?v=50',
+    './js/unimenu.js?v=51',
     './js/now.js',
-    './js/now.js?v=50',
+    './js/now.js?v=51',
     './js/yedim.js',
-    './js/yedim.js?v=50',
+    './js/yedim.js?v=51',
     './manifest.json',
     './manifest.json?v=15',
     './icons/icon-192.png',

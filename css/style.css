@@ -4787,8 +4787,7 @@ a.menu-card:focus-visible {
 .um-img-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* --- Menüyü indir (Instagram 3:4 görsel) --- */
-.um-shot-btn { margin-top: var(--space-md); gap: 8px; }
-.um-shot-hint { font-size: 0.72rem; font-weight: 600; opacity: 0.6; }
+.um-shot-btn { margin-top: var(--space-md); margin-bottom: 12px; gap: 8px; }
 
 .um-shot-overlay {
     position: fixed;

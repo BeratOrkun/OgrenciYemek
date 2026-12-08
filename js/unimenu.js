@@ -584,7 +584,7 @@ var UniMenus = window.UniMenus = {
                     ${ydKey ? yd.bar(ydKey) : ''}
                 </div>
                 <button type="button" class="btn btn-secondary btn-full um-shot-btn" onclick="UniMenus.downloadImage('${uni}', this)">
-                    📥 Menüyü indir <span class="um-shot-hint">Instagram 3:4</span>
+                    📥 Menüyü indir
                 </button>`;
         }
 

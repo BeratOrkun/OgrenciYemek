@@ -1,5 +1,10 @@
 // ÖğrenciYemek Service Worker
-const CACHE_NAME = 'ogrenciyemek-v48';
+const CACHE_NAME = 'ogrenciyemek-v49';
+// Yemek görselleri (uniyemekscrapper/img/yemek/*.webp) ayrı, sürümden bağımsız
+// önbellekte durur: uygulama güncellense de yeniden indirilmez.
+const IMG_CACHE = 'oy-yemek-img-v1';
+const IMG_MAX = 400;
+const IMG_PREFIX = 'https://beratorkun.github.io/uniyemekscrapper/img/yemek/';
 
 // Göreceli yollar: SW'nin bulunduğu dizine göre çözümlenir, böylece
 // hem alan adı kökünde hem de /OgrenciYemek/ alt dizininde çalışır.
@@ -7,23 +12,23 @@ const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './css/style.css',
-    './css/style.css?v=48',
+    './css/style.css?v=49',
     './js/storage.js',
-    './js/storage.js?v=48',
+    './js/storage.js?v=49',
     './js/analytics.js',
-    './js/analytics.js?v=48',
+    './js/analytics.js?v=49',
     './js/app.js',
-    './js/app.js?v=48',
+    './js/app.js?v=49',
     './js/data.js',
-    './js/data.js?v=48',
+    './js/data.js?v=49',
     './js/screens.js',
-    './js/screens.js?v=48',
+    './js/screens.js?v=49',
     './js/unimenu.js',
-    './js/unimenu.js?v=48',
+    './js/unimenu.js?v=49',
     './js/now.js',
-    './js/now.js?v=48',
+    './js/now.js?v=49',
     './js/yedim.js',
-    './js/yedim.js?v=48',
+    './js/yedim.js?v=49',
     './manifest.json',
     './manifest.json?v=15',
     './icons/icon-192.png',
@@ -74,7 +79,7 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(
-                keys.filter((key) => key !== CACHE_NAME)
+                keys.filter((key) => key !== CACHE_NAME && key !== IMG_CACHE)
                     .map((key) => caches.delete(key))
             ))
             .then(() => self.clients.claim())
@@ -140,6 +145,13 @@ self.addEventListener('fetch', (event) => {
     } catch {
         return;
     }
+    // Yemek görselleri: önbellekten anında, arkada tazele (CORS'lu yanıtlar;
+    // opak yanıt saklanmaz, kotayı şişirir)
+    if (request.method === 'GET' && request.url.startsWith(IMG_PREFIX) && /\.webp$/.test(url.pathname)) {
+        event.respondWith(gorselGetir(event, request));
+        return;
+    }
+
     if (request.method !== 'GET' || url.origin !== self.location.origin) {
         return;
     }
@@ -209,3 +221,21 @@ self.addEventListener('fetch', (event) => {
         return Response.error();
     })());
 });
+
+async function gorselGetir(event, request) {
+    const cache = await caches.open(IMG_CACHE);
+    const cached = await cache.match(request, { ignoreVary: true });
+    const tazele = fetch(request).then(async (res) => {
+        if (res && res.ok && res.type === 'cors') {
+            await cache.put(request, res.clone());
+            const keys = await cache.keys();
+            if (keys.length > IMG_MAX) await Promise.all(keys.slice(0, keys.length - IMG_MAX).map((k) => cache.delete(k)));
+        }
+        return res;
+    }).catch(() => null);
+    if (cached) {
+        event.waitUntil(tazele);
+        return cached;
+    }
+    return (await tazele) || Response.error();
+}

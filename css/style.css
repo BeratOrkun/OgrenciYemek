@@ -4754,3 +4754,26 @@ a.menu-card:focus-visible {
     .yd-bar-btn, .yd-bar-link { padding: 0 11px; }
     .yd-form { grid-template-columns: 1fr 80px; }
 }
+
+
+/* --- Yemek görselleri (temsili, uniyemekscrapper/img/yemek) --- */
+.gz-dish-icon { position: relative; overflow: hidden; }
+
+.gz-dish-icon.has-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 0; /* emoji yalnızca görsel yüklenemezse görünür */
+}
+
+.gz-dish-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.um-img-credit { margin-top: -6px; }
+.um-img-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

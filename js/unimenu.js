@@ -18,6 +18,9 @@
 
 var UniMenus = window.UniMenus = {
     BASE: 'https://beratorkun.github.io/uniyemekscrapper/data/',
+    // Yemek görselleri aynı repoda (Wikimedia'dan bir kez indirilip saklanan temsili görseller)
+    ASSET_BASE: 'https://beratorkun.github.io/uniyemekscrapper/',
+    IMAGE_RE: /^img\/yemek\/[a-z0-9-]{1,80}\.webp$/,
     TIMEOUT_MS: 9000,
     CACHE_PREFIX: 'oy_um_',
 
@@ -111,6 +114,7 @@ var UniMenus = window.UniMenus = {
                         name: this._clean(it.name),
                         category: typeof it.category === 'string' ? this._clean(it.category) : null,
                         kcal: Number.isFinite(it.kcal) && it.kcal > 0 && it.kcal < 5000 ? Math.round(it.kcal) : null,
+                        image: typeof it.image === 'string' && this.IMAGE_RE.test(it.image) ? it.image : null,
                         allergens: Array.isArray(it.allergens)
                             ? it.allergens.filter(a => a && typeof a.code === 'string').slice(0, 14)
                                 .map(a => ({ code: this._clean(a.code), description: this._clean(a.description) }))
@@ -289,6 +293,9 @@ var UniMenus = window.UniMenus = {
                 📋 Menü güncel değilse tıklayınız <span aria-hidden="true">↗</span>
             </a>
             <p class="um-source">${esc(cfg.sourceNote)}</p>
+            <p class="um-source um-img-credit" id="um-img-credit" hidden>
+                Yemek görselleri temsilidir · <a href="${this.ASSET_BASE}gorseller.html" target="_blank" rel="noopener noreferrer">Wikimedia Commons, kaynaklar ve lisanslar</a>
+            </p>
         `;
 
         const btn = container.querySelector('#um-official-btn');
@@ -562,7 +569,9 @@ var UniMenus = window.UniMenus = {
                             const on = attrs.includes('aria-checked="true"');
                             return `
                             <div class="gz-dish${attrs ? ' yd-pick' : ''}${on ? ' yd-on' : ''}" data-kind="${kind}"${attrs}>
-                                <span class="gz-dish-icon" aria-hidden="true">${window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'}</span>
+                                <span class="gz-dish-icon${it.image ? ' has-img' : ''}" aria-hidden="true">${window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'}${it.image
+                                    ? `<img class="gz-dish-img" src="${this.ASSET_BASE}${it.image}" alt="" width="48" height="48" loading="lazy" decoding="async" crossorigin="anonymous" onerror="this.parentNode.classList.remove('has-img');this.remove()">`
+                                    : ''}</span>
                                 <span class="gz-dish-text">
                                     <span class="gz-dish-name">${esc(it.name)}</span>
                                     ${label ? `<span class="gz-dish-label">${esc(label)}</span>` : ''}
@@ -589,6 +598,9 @@ var UniMenus = window.UniMenus = {
             ${note}
             ${card}
         `;
+        // Görsel gösterildiyse kaynak/lisans bağlantısı görünsün
+        const credit = document.getElementById('um-img-credit');
+        if (credit) credit.hidden = !body.querySelector('.gz-dish-img');
     }
 };
 

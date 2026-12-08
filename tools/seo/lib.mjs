@@ -102,7 +102,7 @@ export function clampText(s, max = 155) {
 
 const COUNTERS = `
 <script data-goatcounter="https://beratorkune.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="0fcc0f5a-49ce-4bdb-88b7-55492e04d394" data-tag="seo-sayfasi" data-exclude-search="true" data-exclude-hash="true"></script>`;
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0fcc0f5a-49ce-4bdb-88b7-55492e04d394" data-domains="ogrenciyemek.com" data-tag="seo-sayfasi" data-exclude-search="true" data-exclude-hash="true"></script>`;
 
 // Tıklama ölçümü (JS gerekmez): GoatCounter data-goatcounter-click, Umami data-umami-event.
 // Olay adları iki panelde birebir aynıdır (≤ 50 karakter).

@@ -300,6 +300,10 @@ var UniMenus = window.UniMenus = {
             <p class="um-source um-img-credit" id="um-img-credit" hidden>
                 Yemek görselleri temsilidir · <a href="${this.ASSET_BASE}gorseller.html" target="_blank" rel="noopener noreferrer">görsel lisansları</a>
             </p>
+            <div class="um-vid-corner">
+                <button type="button" class="um-vid-btn" id="um-vid-btn" hidden
+                        onclick="UniMenus.downloadVideo('${uni}', this)" aria-label="Menü videosu oluştur" title="Video">🎬</button>
+            </div>
         `;
 
         const btn = container.querySelector('#um-official-btn');
@@ -628,6 +632,8 @@ var UniMenus = window.UniMenus = {
         // Atıf isteyen görsel gösterildiyse lisans bağlantısı görünsün
         const credit = document.getElementById('um-img-credit');
         if (credit) credit.hidden = !body.querySelector('.gz-dish-img[data-credit]');
+        const vid = document.getElementById('um-vid-btn');
+        if (vid && !this._shotBusy) vid.hidden = !body.querySelector('.um-shot-btn');
     },
 
     // ---------------------------------------------------
@@ -721,10 +727,8 @@ var UniMenus = window.UniMenus = {
         return this._shotFit(ctx, t + '…', maxW, weight, minSize, minSize - 1, maxLines + 1);
     },
 
-    async _shotCanvas(info) {
-        const W = this.SHOT_W, H = this.SHOT_H, P = 72;
-        const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
-        const EMOJI = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+    // Yazı tipleri ve yemek görselleri (görsel ve video için ortak)
+    async _shotAssets(info) {
         try {
             if (document.fonts && document.fonts.load) {
                 await Promise.race([
@@ -733,33 +737,69 @@ var UniMenus = window.UniMenus = {
                 ]);
             }
         } catch { /* sistem yazı tipiyle devam */ }
-        const imgs = await Promise.all(info.items.map(it => this._shotLoadImg(it.image)));
+        return Promise.all(info.items.map(it => this._shotLoadImg(it.image)));
+    },
 
+    async _shotCanvas(info) {
+        const imgs = await this._shotAssets(info);
         const c = document.createElement('canvas');
-        c.width = W; c.height = H;
-        const ctx = c.getContext('2d');
-        const setLS = (v) => { if ('letterSpacing' in ctx) ctx.letterSpacing = v; };
+        c.width = this.SHOT_W; c.height = this.SHOT_H;
+        this._shotDraw(c.getContext('2d'), info, imgs, null);
+        return c;
+    },
 
-        // Arka plan (uygulamanın koyu mor teması)
+    // Videonun zaman çizelgesi (sn). Görselde t = null → her şey son halinde.
+    _shotTimeline(n) {
+        const rowStart = (i) => 0.95 + i * 0.22;
+        const rowsEnd = rowStart(n - 1) + 0.65;
+        const shine = rowsEnd + 0.9;
+        return { rowStart, rowsEnd, shine, duration: Math.max(7.5, shine + n * 0.08 + 0.9 + 3) };
+    },
+
+    // Menü kartını çizer. t (saniye) verilirse öğeler animasyonla gelir:
+    // başlık yukarıdan, yemek satırları sırayla sağdan kayar, görseller "pop" yapar,
+    // en sonda satırların üstünden bir ışık geçer; son ~3 sn sabit kalır.
+    _shotDraw(ctx, info, imgs, t) {
+        const W = this.SHOT_W, H = this.SHOT_H, P = 72;
+        const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
+        const EMOJI = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+        const setLS = (v) => { if ('letterSpacing' in ctx) ctx.letterSpacing = v; };
+        const anim = t !== null && t !== undefined;
+        const clamp = (v) => Math.max(0, Math.min(1, v));
+        const prog = (start, dur) => anim ? clamp((t - start) / dur) : 1;
+        const out3 = (x) => 1 - Math.pow(1 - x, 3);
+        const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+        const TL = this._shotTimeline(info.items.length);
+        ctx.save();
+        ctx.clearRect(0, 0, W, H);
+
+        // Arka plan (uygulamanın koyu mor teması); videoda ışıklar yavaşça süzülür
+        const drift = anim ? t : 0;
         let g = ctx.createLinearGradient(0, 0, 0, H);
         g.addColorStop(0, '#0b0a18'); g.addColorStop(0.55, '#140f28'); g.addColorStop(1, '#1d1236');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        g = ctx.createRadialGradient(W - 120, 60, 0, W - 120, 60, 620);
+        const gx1 = W - 120 + Math.sin(drift * 0.7) * 50, gy1 = 60 + Math.cos(drift * 0.5) * 40;
+        g = ctx.createRadialGradient(gx1, gy1, 0, gx1, gy1, 620);
         g.addColorStop(0, 'rgba(249,115,22,0.20)'); g.addColorStop(1, 'rgba(249,115,22,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        g = ctx.createRadialGradient(60, H - 80, 0, 60, H - 80, 700);
+        const gx2 = 60 + Math.cos(drift * 0.6) * 60, gy2 = H - 80 + Math.sin(drift * 0.8) * 40;
+        g = ctx.createRadialGradient(gx2, gy2, 0, gx2, gy2, 700);
         g.addColorStop(0, 'rgba(168,85,247,0.16)'); g.addColorStop(1, 'rgba(168,85,247,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
         // Başlık
         ctx.textBaseline = 'alphabetic';
         ctx.textAlign = 'left';
+        let e = out3(prog(0.15, 0.55));
+        ctx.save();
+        ctx.globalAlpha = e; ctx.translate(0, (1 - e) * -28);
         ctx.fillStyle = '#f97316';
         setLS('3px');
         const place = this._shotFit(ctx, info.place.toLocaleUpperCase('tr'), W - 2 * P, 700, 34, 24, 1);
         ctx.font = `700 ${place.size}px ${FONT}`;
         ctx.fillText(place.lines[0], P, P + 34);
         setLS('0px');
+        ctx.restore();
 
         let badgeW = 0;
         if (info.total) {
@@ -767,6 +807,11 @@ var UniMenus = window.UniMenus = {
             ctx.font = `700 34px ${FONT}`;
             badgeW = ctx.measureText(txt).width + 46 + 44;
             const bx = W - P - badgeW, by = P + 70, bh = 68;
+            const bp = prog(0.75, 0.6);
+            ctx.save();
+            ctx.globalAlpha = clamp(bp * 2);
+            const sc = 0.5 + 0.5 * back(bp);
+            ctx.translate(bx + badgeW / 2, by + bh / 2); ctx.scale(sc, sc); ctx.translate(-(bx + badgeW / 2), -(by + bh / 2));
             this._shotRound(ctx, bx, by, badgeW, bh, 34);
             ctx.fillStyle = 'rgba(249,115,22,0.16)'; ctx.fill();
             ctx.strokeStyle = 'rgba(249,115,22,0.6)'; ctx.lineWidth = 2; ctx.stroke();
@@ -775,14 +820,23 @@ var UniMenus = window.UniMenus = {
             ctx.font = `700 34px ${FONT}`; ctx.fillStyle = '#fdba74';
             ctx.fillText(txt, bx + 66, by + bh / 2 + 1);
             ctx.textBaseline = 'alphabetic';
+            ctx.restore();
         }
         const title = this._shotFit(ctx, info.dateText, W - 2 * P - (badgeW ? badgeW + 24 : 0), 800, 80, 56, 1);
+        e = out3(prog(0.3, 0.6));
+        ctx.save();
+        ctx.globalAlpha = e; ctx.translate(0, (1 - e) * 40);
         ctx.font = `800 ${title.size}px ${FONT}`;
         ctx.fillStyle = '#f5f5fa';
         ctx.fillText(title.lines[0], P, P + 132);
+        ctx.restore();
+        e = out3(prog(0.5, 0.5));
+        ctx.save();
+        ctx.globalAlpha = e; ctx.translate((1 - e) * -30, 0);
         ctx.font = `500 34px ${FONT}`;
         ctx.fillStyle = '#a1a1b5';
         ctx.fillText(info.meta, P, P + 190);
+        ctx.restore();
 
         // Yemekler
         const top = P + 238, bottom = H - 150;
@@ -794,6 +848,13 @@ var UniMenus = window.UniMenus = {
         info.items.forEach((it, i) => {
             const y = y0 + i * (rowH + gap);
             const [col, bg] = this.SHOT_KIND[it.kind] || ['#a1a1b5', 'rgba(255,255,255,0.07)'];
+            const rs = TL.rowStart(i);
+            const rp = prog(rs, 0.65);
+            if (rp <= 0) return;
+            const re = out3(rp);
+            ctx.save();
+            ctx.globalAlpha = clamp(rp * 1.8);
+            ctx.translate((1 - re) * 180, 0);
             this._shotRound(ctx, P, y, W - 2 * P, rowH, 28);
             const rg = ctx.createLinearGradient(P, 0, W - P, 0);
             rg.addColorStop(0, bg); rg.addColorStop(0.7, 'rgba(255,255,255,0.045)');
@@ -801,13 +862,18 @@ var UniMenus = window.UniMenus = {
             ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 2; ctx.stroke();
             ctx.save();
             this._shotRound(ctx, P, y, W - 2 * P, rowH, 28); ctx.clip();
-            ctx.fillStyle = col; ctx.fillRect(P, y, 8, rowH);
+            const sh = rowH * out3(prog(rs + 0.15, 0.5)); // renk şeridi aşağı doğru dolar
+            ctx.fillStyle = col; ctx.fillRect(P, y, 8, sh);
             ctx.restore();
 
             const pad = Math.round(rowH * 0.1);
             const s = rowH - 2 * pad;
             const ix = P + 8 + pad + 6, iy = y + pad;
+            const ip = prog(rs + 0.2, 0.55);
             ctx.save();
+            ctx.globalAlpha *= clamp(ip * 2);
+            const isc = 0.55 + 0.45 * back(ip); // görsel "pop" yaparak yerine oturur
+            ctx.translate(ix + s / 2, iy + s / 2); ctx.scale(isc, isc); ctx.translate(-(ix + s / 2), -(iy + s / 2));
             this._shotRound(ctx, ix, iy, s, s, Math.round(s * 0.2));
             ctx.clip();
             if (imgs[i]) {
@@ -829,12 +895,17 @@ var UniMenus = window.UniMenus = {
             const tx = ix + s + 32;
             let kcalW = 0;
             if (it.kcal) {
+                ctx.save();
+                ctx.globalAlpha *= out3(prog(rs + 0.4, 0.45));
                 ctx.font = `600 ${Math.round(Math.min(34, rowH * 0.19))}px ${FONT}`;
                 kcalW = ctx.measureText(`${it.kcal} kcal`).width;
                 ctx.fillStyle = '#c4c4d4'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
                 ctx.fillText(`${it.kcal} kcal`, W - P - 32, y + rowH / 2);
-                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+                ctx.restore();
             }
+            const tp = out3(prog(rs + 0.25, 0.5));
+            ctx.save();
+            ctx.globalAlpha *= tp; ctx.translate((1 - tp) * 28, 0);
             const maxW = W - P - 32 - (anyKcal ? Math.max(kcalW, 120) + 24 : 0) - tx;
             const nameSize = Math.round(Math.min(46, Math.max(30, rowH * 0.235)));
             const nm = this._shotFit(ctx, it.name, maxW, 700, nameSize, Math.max(24, nameSize - 12), 2);
@@ -850,11 +921,26 @@ var UniMenus = window.UniMenus = {
                 ctx.fillStyle = col;
                 ctx.fillText(it.label, tx, ty - lh + nm.size * 0.35 + lblSize * 1.2);
             }
+            ctx.restore();
+
+            // Işık geçişi: tüm satırlar geldikten sonra soldan sağa parlama
+            const shp = anim ? (t - TL.shine - i * 0.08) / 0.9 : -1;
+            if (shp > 0 && shp < 1) {
+                ctx.save();
+                this._shotRound(ctx, P, y, W - 2 * P, rowH, 28); ctx.clip();
+                const cx = P - 260 + (W - 2 * P + 520) * out3(shp);
+                const lg = ctx.createLinearGradient(cx - 200, 0, cx + 200, 0);
+                lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.16)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = lg; ctx.fillRect(P, y, W - 2 * P, rowH);
+                ctx.restore();
+            }
+            ctx.restore();
         });
 
-        // Alt bilgi
+        // Alt bilgi: çizgi soldan uzar, yazılar belirir
         ctx.fillStyle = 'rgba(255,255,255,0.10)';
-        ctx.fillRect(P, H - 118, W - 2 * P, 2);
+        ctx.fillRect(P, H - 118, (W - 2 * P) * out3(prog(TL.rowsEnd + 0.1, 0.6)), 2);
+        ctx.globalAlpha = out3(prog(TL.rowsEnd + 0.3, 0.5));
         ctx.font = `800 40px ${FONT}`;
         ctx.fillStyle = '#f97316';
         ctx.fillText('ogrenciyemek.com', P, H - 54);
@@ -867,8 +953,7 @@ var UniMenus = window.UniMenus = {
         } else {
             ctx.fillText('Menü zorunlu hallerde değişebilir', W - P, H - 58);
         }
-        ctx.textAlign = 'left';
-        return c;
+        ctx.restore();
     },
 
     _isIOS() {
@@ -884,27 +969,8 @@ var UniMenus = window.UniMenus = {
         try {
             const canvas = await this._shotCanvas(info);
             const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92));
-            const name = `ogrenciyemek-${uni}-${info.date}-${info.mealKey}.jpg`;
-            const file = new File([blob], name, { type: 'image/jpeg' });
             try { if (window.OYAnalytics && OYAnalytics.menuGorseli) OYAnalytics.menuGorseli(uni); } catch { /* sayaç */ }
-
-            // iPhone: indirilen dosya Fotoğraflar'a değil Dosyalar'a gider →
-            // paylaşım menüsü ("Görüntüyü Kaydet" / Instagram) kullanılır.
-            if (this._isIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
-                try { await navigator.share({ files: [file] }); return; }
-                catch (e) {
-                    if (e && e.name === 'AbortError') return;
-                    // Dokunma izni beklerken düştüyse önizleme + yeni dokunuşla paylaş
-                    this._shotPreview(blob, file);
-                    return;
-                }
-            }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = name; a.rel = 'noopener';
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 30000);
-            if (window.Yedim && Yedim.toast) Yedim.toast('Menü görseli indirildi (1080×1440)');
+            await this._shotDeliver(blob, `ogrenciyemek-${uni}-${info.date}-${info.mealKey}.jpg`, 'Menü görseli indirildi (1080×1440)');
         } catch (e) {
             if (window.Yedim && Yedim.toast) Yedim.toast('Görsel oluşturulamadı, tekrar dene.');
         } finally {
@@ -913,15 +979,126 @@ var UniMenus = window.UniMenus = {
         }
     },
 
+    // Dosyayı kullanıcıya verir: iPhone'da paylaşım menüsü, diğerlerinde indirme
+    async _shotDeliver(blob, name, toastMsg) {
+        const file = new File([blob], name, { type: blob.type });
+        // iPhone: indirilen dosya Fotoğraflar'a değil Dosyalar'a gider →
+        // paylaşım menüsü ("Kaydet" / Instagram) kullanılır.
+        if (this._isIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file] }); return; }
+            catch (e) {
+                if (e && e.name === 'AbortError') return;
+                // Dokunma izni beklerken düştüyse önizleme + yeni dokunuşla paylaş
+                this._shotPreview(blob, file);
+                return;
+            }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        if (window.Yedim && Yedim.toast) Yedim.toast(toastMsg);
+    },
+
+    // ---------------------------------------------------
+    // Menü videosu (Instagram gönderisi/Reels için, 1080×1440, MP4/H.264, 30 fps):
+    // görseldeki tasarım animasyonla gelir. Ekranın en altındaki küçük 🎬 butonu.
+    // Öncelik: WebCodecs + Mediabunny (gerçek zamandan hızlı, kare atlamaz);
+    // yoksa MediaRecorder ile gerçek zamanlı kayıt (yalnızca MP4 destekleyen tarayıcıda).
+    // ---------------------------------------------------
+    VIDEO_FPS: 30,
+
+    async downloadVideo(uni, btn) {
+        const info = this._shotInfo(uni);
+        if (!info || this._shotBusy) return;
+        this._shotBusy = true;
+        const oldHtml = btn ? btn.innerHTML : '';
+        const setP = (v) => { if (btn && btn.isConnected) btn.textContent = `${Math.round(v * 100)}%`; };
+        if (btn) { btn.disabled = true; btn.classList.add('busy'); setP(0); }
+        try {
+            const imgs = await this._shotAssets(info);
+            const W = this.SHOT_W, H = this.SHOT_H;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+            const D = this._shotTimeline(info.items.length).duration;
+            const draw = (t) => this._shotDraw(ctx, info, imgs, t);
+            const blob = await this._videoWebCodecs(c, draw, D, setP).catch(() => null)
+                || await this._videoRecorder(c, draw, D, setP);
+            if (!blob) {
+                if (window.Yedim && Yedim.toast) Yedim.toast('Bu tarayıcı MP4 video oluşturamıyor (güncel Chrome ya da Safari dene).');
+                return;
+            }
+            try { if (window.OYAnalytics && OYAnalytics.menuVideo) OYAnalytics.menuVideo(uni); } catch { /* sayaç */ }
+            await this._shotDeliver(blob, `ogrenciyemek-${uni}-${info.date}-${info.mealKey}.mp4`, 'Menü videosu indirildi (1080×1440)');
+        } catch (e) {
+            if (window.Yedim && Yedim.toast) Yedim.toast('Video oluşturulamadı, tekrar dene.');
+        } finally {
+            this._shotBusy = false;
+            if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = oldHtml; }
+        }
+    },
+
+    async _videoWebCodecs(canvas, draw, D, setP) {
+        if (typeof VideoEncoder === 'undefined') return null;
+        const mb = await import(new URL('js/vendor/mediabunny-mp4.js?v=1', document.baseURI).href);
+        const W = canvas.width, H = canvas.height, fps = this.VIDEO_FPS;
+        if (!(await mb.canEncodeVideo('avc', { width: W, height: H, bitrate: mb.QUALITY_HIGH }))) return null;
+        const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
+        const source = new mb.CanvasSource(canvas, { codec: 'avc', bitrate: mb.QUALITY_HIGH, keyFrameInterval: 2 });
+        output.addVideoTrack(source, { frameRate: fps });
+        await output.start();
+        const frames = Math.round(D * fps);
+        for (let f = 0; f < frames; f++) {
+            draw(f / fps);
+            await source.add(f / fps, 1 / fps);
+            if (f % 10 === 0) { setP(f / frames); await new Promise(r => setTimeout(r, 0)); }
+        }
+        await output.finalize();
+        setP(1);
+        return new Blob([output.target.buffer], { type: 'video/mp4' });
+    },
+
+    async _videoRecorder(canvas, draw, D, setP) {
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return null;
+        const mime = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4']
+            .find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+        if (!mime) return null; // WebM Instagram'a yüklenemez
+        const stream = canvas.captureStream(this.VIDEO_FPS);
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
+        const chunks = [];
+        rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        const stopped = new Promise(r => { rec.onstop = r; });
+        draw(0);
+        rec.start(250);
+        const t0 = performance.now();
+        await new Promise(done => {
+            const tick = () => {
+                const t = (performance.now() - t0) / 1000;
+                draw(Math.min(t, D));
+                setP(Math.min(1, t / D));
+                if (t >= D) return done();
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+        rec.stop();
+        await stopped;
+        stream.getTracks().forEach(tr => tr.stop());
+        return chunks.length ? new Blob(chunks, { type: 'video/mp4' }) : null;
+    },
+
     _shotPreview(blob, file) {
         const url = URL.createObjectURL(blob);
+        const isVideo = /^video\//.test(blob.type);
         const wrap = document.createElement('div');
         wrap.className = 'um-shot-overlay';
         wrap.setAttribute('role', 'dialog');
-        wrap.setAttribute('aria-label', 'Menü görseli');
+        wrap.setAttribute('aria-label', isVideo ? 'Menü videosu' : 'Menü görseli');
         wrap.innerHTML = `
-            <img src="${url}" alt="Menü görseli">
-            <p class="um-shot-tip">Görsele basılı tut → “Fotoğraflara Ekle” ya da aşağıdan paylaş.</p>
+            ${isVideo ? `<video src="${url}" autoplay muted loop playsinline controls></video>` : `<img src="${url}" alt="Menü görseli">`}
+            <p class="um-shot-tip">${isVideo ? 'Aşağıdan “Kaydet / Paylaş” → “Videoyu Kaydet”.' : 'Görsele basılı tut → “Fotoğraflara Ekle” ya da aşağıdan paylaş.'}</p>
             <div class="um-shot-actions">
                 <button type="button" class="btn btn-primary" data-act="share">Kaydet / Paylaş</button>
                 <button type="button" class="btn btn-secondary" data-act="close">Kapat</button>

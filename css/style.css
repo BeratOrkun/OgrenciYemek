@@ -4788,6 +4788,16 @@ a.menu-card:focus-visible {
 
 /* --- Menüyü indir (Instagram 3:4 görsel) --- */
 .um-shot-btn { margin-top: var(--space-md); margin-bottom: 12px; gap: 8px; }
+/* Menü videosu: ekranın en altında, sağ köşede küçük ve silik (sayfa yöneticisi için) */
+.um-vid-corner { display: flex; justify-content: flex-end; margin-top: 4px; }
+.um-vid-btn {
+    min-width: 30px; height: 26px; padding: 0 6px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--text-muted, #7c7c92); font-size: 13px; line-height: 26px;
+    opacity: 0.28; cursor: pointer; transition: opacity .2s;
+}
+.um-vid-btn:hover, .um-vid-btn:focus-visible { opacity: 0.85; }
+.um-vid-btn.busy { opacity: 0.9; font-variant-numeric: tabular-nums; font-weight: 600; }
+.um-shot-overlay video { max-width: 100%; max-height: 70vh; border-radius: 12px; }
 
 .um-shot-overlay {
     position: fixed;

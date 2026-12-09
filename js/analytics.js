@@ -424,6 +424,11 @@
         olay('menu-gorsel/' + k, 'Menü görseli indirildi: ' + k, { universite: k });
     }
 
+    function menuVideo(uni) {
+        var k = kisaAd(uni || 'genel') || 'genel';
+        olay('menu-video/' + k, 'Menü videosu indirildi: ' + k, { universite: k });
+    }
+
     // Instagram takip kartına tıklandığında
     function instagramTiklandi() {
         olay('instagram-tiklama', 'Instagram takip kartına tıklandı', { hesap: '@ogrenciyemek.com_' });
@@ -600,7 +605,8 @@
         simdiAcikTiklandi: simdiAcikTiklandi,
         derinBaglanti: derinBaglanti,
         yedim: yedim,
-        menuGorseli: menuGorseli
+        menuGorseli: menuGorseli,
+        menuVideo: menuVideo
     };
 
     var baslatildi = false;

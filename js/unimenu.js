@@ -117,6 +117,8 @@ var UniMenus = window.UniMenus = {
                         kcal: Number.isFinite(it.kcal) && it.kcal > 0 && it.kcal < 5000 ? Math.round(it.kcal) : null,
                         image: typeof it.image === 'string' && this.IMAGE_RE.test(it.image) ? it.image : null,
                         imageCredit: it.imageCredit === true,
+                        // Atıflı görselin yerine Instagram görselinde kullanılacak atıfsız kategori görseli
+                        imageAlt: it.imageCredit === true && typeof it.imageAlt === 'string' && this.IMAGE_RE.test(it.imageAlt) ? it.imageAlt : null,
                         allergens: Array.isArray(it.allergens)
                             ? it.allergens.filter(a => a && typeof a.code === 'string').slice(0, 14)
                                 .map(a => ({ code: this._clean(a.code), description: this._clean(a.description) }))
@@ -642,8 +644,9 @@ var UniMenus = window.UniMenus = {
                 label: this._niceCategory(it.category),
                 kind: this._kind(it.category, st.meal),
                 kcal: it.kcal,
-                // Atıf isteyen görsel gönderide kullanılmaz (yerine emoji)
-                image: it.image && !it.imageCredit ? this.ASSET_BASE + it.image : null,
+                // Atıf isteyen görsel gönderide kullanılmaz: yerine atıfsız kategori görseli (yoksa emoji)
+                image: it.imageCredit ? (it.imageAlt ? this.ASSET_BASE + it.imageAlt : null)
+                    : (it.image ? this.ASSET_BASE + it.image : null),
                 icon: window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'
             }))
         };

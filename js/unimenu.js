@@ -406,6 +406,26 @@ var UniMenus = window.UniMenus = {
         return 'diger';
     },
 
+    // Emoji: önce yemeğin adından; ad ipucu vermezse ("Kat") menüdeki türünden
+    _dishIcon(it, mealKey) {
+        const byName = window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️';
+        if (byName !== '🍽️') return byName;
+        const c = (it.category || '').toLocaleUpperCase('tr');
+        if (c.includes('ÇORBA')) return '🥣';
+        if (c.includes('MEYVE')) return '🍎';
+        if (c.includes('SALATA')) return '🥗';
+        if (c.includes('BÖREK')) return '🥧';
+        if (c.includes('MAKARNA') || c.includes('PİLAV')) return '🍚';
+        if (c.includes('HOŞAF') || c.includes('KOMPOSTO') || c.includes('İÇECEK')) return '🥤';
+        if (c.includes('YOĞURT') || c.includes('AYRAN')) return '🥛';
+        if (c.includes('TATLI')) return '🍮';
+        if (c.includes('VEGAN') || c.includes('ETSİZ')) return '🥦';
+        if (c.includes('ANA')) return '🍛';
+        if (c.includes('YARDIMCI')) return '🍚';
+        if (c.includes('KAHVALTI') || mealKey === 'sabah') return '🍳';
+        return '🍽️';
+    },
+
     _niceCategory(category) {
         const c = this._clean(category);
         if (!c) return '';
@@ -573,7 +593,7 @@ var UniMenus = window.UniMenus = {
                             const on = attrs.includes('aria-checked="true"');
                             return `
                             <div class="gz-dish${attrs ? ' yd-pick' : ''}${on ? ' yd-on' : ''}" data-kind="${kind}"${attrs}>
-                                <span class="gz-dish-icon${it.image ? ' has-img' : ''}" aria-hidden="true">${window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'}${it.image
+                                <span class="gz-dish-icon${it.image ? ' has-img' : ''}" aria-hidden="true">${this._dishIcon(it, st.meal)}${it.image
                                     ? `<img class="gz-dish-img" src="${this.ASSET_BASE}${it.image}" alt="" width="64" height="64"${it.imageCredit ? ' data-credit="1"' : ''} loading="lazy" decoding="async" crossorigin="anonymous" onerror="this.parentNode.classList.remove('has-img');this.remove()">`
                                     : ''}</span>
                                 <span class="gz-dish-text">
@@ -647,7 +667,7 @@ var UniMenus = window.UniMenus = {
                 // Atıf isteyen görsel gönderide kullanılmaz: yerine atıfsız kategori görseli (yoksa emoji)
                 image: it.imageCredit ? (it.imageAlt ? this.ASSET_BASE + it.imageAlt : null)
                     : (it.image ? this.ASSET_BASE + it.image : null),
-                icon: window.Screens ? Screens._categorizeDishIcon(it.name) : '🍽️'
+                icon: this._dishIcon(it, st.meal)
             }))
         };
     },

@@ -1740,6 +1740,11 @@ img {
     padding: 0 2px;
 }
 
+.gs-source-note a {
+    color: inherit;
+    text-decoration: underline;
+}
+
 .gs-source-note.warn {
     color: var(--accent-yellow);
 }

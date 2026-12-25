@@ -400,10 +400,10 @@ var Screens = window.Screens = {
     // Bir kez başarıyla çekilen menü localStorage'a yazılır; internet
     // yokken aynı gün/şehir için bu kayıt gösterilir.
     // -------------------------------------------------------
-    // v2: eski depoda uydurma kahvaltı ve başka şehrin (Syrblo) menüsü
-    // kayıtlı olabiliyordu; eski anahtar bir kez silinir.
-    KYK_STORE_KEY: 'oy_kyk_store_v2',
-    KYK_STORE_OLD_KEYS: ['oy_kyk_store'],
+    // v3: eski depolarda uydurma kahvaltı ve başka şehrin (Syrblo) menüsü
+    // kayıtlı olabiliyordu; eski anahtarlar bir kez silinir.
+    KYK_STORE_KEY: 'oy_kyk_store_v3',
+    KYK_STORE_OLD_KEYS: ['oy_kyk_store', 'oy_kyk_store_v2'],
     KYK_STORE_LIMIT: 30, // en yeni 30 gün/şehir kaydı tutulur
 
     _readKYKStore() {
@@ -565,6 +565,8 @@ var Screens = window.Screens = {
         };
 
         const info = APP_DATA.kykInfo || {};
+        // Kaynak tek değer yerine aralık verebilir (650–850 kcal): "Yediklerim" toplamına girmez, yalnızca gösterilir
+        const kcalRange = (m) => Array.isArray(m.calorie_range) && m.calorie_range.length === 2 ? `${m.calorie_range[0]}–${m.calorie_range[1]} kcal` : null;
 
         if (cityData.breakfast && Array.isArray(cityData.breakfast.items) && cityData.breakfast.items.length > 0) {
             const b = cityData.breakfast;
@@ -574,6 +576,7 @@ var Screens = window.Screens = {
                     title: 'Sabah Kahvaltısı',
                     hours: info.breakfastHours || '06:30 - 12:00',
                     calories: b.calories ? `${b.calories} kcal` : null,
+                    caloriesRange: kcalRange(b),
                     subsidy: info.breakfastSubsidy || '110 ₺',
                     items
                 };
@@ -587,6 +590,7 @@ var Screens = window.Screens = {
                 title: 'Akşam Yemeği',
                 hours: info.dinnerHours || '16:00 - 22:30',
                 calories: d.calories ? `${d.calories} kcal` : null,
+                caloriesRange: kcalRange(d),
                 subsidy: info.dinnerSubsidy || '190 ₺',
                 items
             } : null;
@@ -603,7 +607,8 @@ var Screens = window.Screens = {
         // Uydurma menü üretilmez: eksik öğün null kalır, arayüz
         // "henüz yayımlanmadı" der. İkisi de yoksa menü yok demektir.
         if (!breakfast && !dinner) return null;
-        return { breakfast, dinner, botCommentary };
+        const fromKepce = [cityData.breakfast, cityData.dinner].some(m => m && m.source === 'kepce');
+        return { breakfast, dinner, botCommentary, fromKepce };
     },
 
     // Kelime bazlı eşleşme: "su" yalnızca "Su"/"500 ml Su" iken içecektir ("Su Böreği" değil)
@@ -713,7 +718,7 @@ var Screens = window.Screens = {
                             <h3>${emoji} ${esc(meal.title || fallbackTitle)}</h3>
                             <span class="kyk-meal-hours">⏰ Servis: ${esc(meal.hours || fallbackHours)}</span>
                         </div>
-                        ${meal.calories ? `<div class="kyk-calorie-badge">🔥 ${esc(meal.calories)}</div>` : ''}
+                        ${meal.calories || meal.caloriesRange ? `<div class="kyk-calorie-badge">🔥 ${esc(meal.calories || meal.caloriesRange)}</div>` : ''}
                     </div>
                     <div class="kyk-dish-list">
                         ${(meal.items || []).map(dish => this._renderKYKDishRow(dish)).join('')}
@@ -744,6 +749,11 @@ var Screens = window.Screens = {
                     </div>
                 </div>
             `;
+        }
+
+        // kepce.org API'sinin şartı: görünür kepce.org bağlantısı
+        if (menuData.fromKepce) {
+            html += '<div class="gs-source-note"><span>Menü kaynağı: <a href="https://kepce.org" target="_blank" rel="noopener">kepce.org</a></span></div>';
         }
 
         contentEl.innerHTML = html;

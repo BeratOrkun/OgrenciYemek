@@ -82,7 +82,12 @@ function kykMeal(m) {
   const items = cleanKykItems(m.items);
   if (!items.length) return null;
   const kcal = Number(m.calories);
-  return { items, kcal: Number.isFinite(kcal) && kcal > 0 && kcal < 6000 ? kcal : null };
+  const [lo, hi] = Array.isArray(m.calorie_range) ? m.calorie_range.map(Number) : [];
+  return {
+    items,
+    kcal: Number.isFinite(kcal) && kcal > 0 && kcal < 6000 ? kcal : lo > 0 && hi > lo && hi < 6000 ? `${lo}–${hi}` : null,
+    source: m.source,
+  };
 }
 
 /* ============================ Bileşenler ============================ */
@@ -169,9 +174,13 @@ const KYK_POPULAR = ["ankara", "istanbul", "izmir", "bursa", "konya", "sivas", "
 
 /* ============================== Sayfalar ============================== */
 
-function kykPages(D, today, archive) {
-  // Şehir listesi: bugünün dosyası (81 il) + arşiv
-  const cities = new Map();
+// kepce.org API'sinin şartı: görünür kepce.org bağlantısı
+const kykCredit = (...meals) => meals.some((m) => m?.source === "kepce")
+  ? note('Menü kaynağı: <a href="https://kepce.org" target="_blank" rel="noopener">kepce.org</a>') : "";
+
+function kykPages(D, today, archive, cityList) {
+  // Şehir listesi: 81 il (cities.json); menüsü olmayan ilin sayfası da yaşar ve "yayımlanmadı" der
+  const cities = new Map((cityList || []).map((c) => [c.slug, clean(c.name)]));
   if (today?.menus) for (const [slug, c] of Object.entries(today.menus)) cities.set(slug, clean(c.city) || slug);
   for (const day of Object.values(archive?.by_date || {}))
     for (const [slug, c] of Object.entries(day)) if (!cities.has(slug)) cities.set(slug, clean(c.city) || slug);
@@ -197,7 +206,7 @@ function kykPages(D, today, archive) {
     return `<section class="s-card${iso === TODAY ? " s-today" : ""}"><h2>${esc(heading)}</h2>
 ${day.b ? mealBlock("🍳 KYK kahvaltı menüsü", bH, day.b.kcal, dishList(day.b.items)) : mealBlock("🍳 KYK kahvaltı menüsü", bH, null, note("Kahvaltı menüsü henüz yayımlanmadı."))}
 ${day.d ? mealBlock("🍲 KYK akşam yemeği menüsü", dH, day.d.kcal, dishList(day.d.items)) : mealBlock("🍲 KYK akşam yemeği menüsü", dH, null, note("Akşam menüsü henüz yayımlanmadı."))}
-</section>`;
+${kykCredit(day.b, day.d)}</section>`;
   };
 
   const yardim = `Kahvaltı ${esc(info.breakfastSubsidy)}, akşam yemeği ${esc(info.dinnerSubsidy)} (günlük toplam ${esc(info.totalSubsidy)}). Yurt ücreti ödemeden barınan öğrencilerde günlük ${esc(info.freeHousingSubsidy)}.`;
@@ -753,7 +762,7 @@ function freeFoodHub(D, ctx) {
 <div class="s-tr s-th" role="row"><span role="columnheader">Yer</span><span role="columnheader">Saat</span><span role="columnheader">Ücret</span></div>
 ${rows.map(([n, h, p, href]) => `<a class="s-tr" role="row" href="${href}"><span role="cell"><b>${esc(n)}</b></span><span role="cell">${esc(h)}</span><span role="cell">${esc(p)}</span></a>`).join("\n")}
 </div></section>
-${kykToday ? `<section class="s-card s-today"><h2>Bugün KYK Ankara akşam yemeği</h2>${dishList(kykToday)}<p class="s-more"><a href="/kyk-yemek-listesi/ankara/">Ankara KYK yemek listesinin tamamı →</a></p></section>` : ""}
+${kykToday ? `<section class="s-card s-today"><h2>Bugün KYK Ankara akşam yemeği</h2>${dishList(kykToday)}<p class="s-more"><a href="/kyk-yemek-listesi/ankara/">Ankara KYK yemek listesinin tamamı →</a></p>${ctx.kykCredit || ""}</section>` : ""}
 <section class="s-sec"><h2>Üniversite yemekhaneleri</h2>${note('Gazi, Hacettepe ve Ankara Üniversitesi yemekhanelerinin günlük menüleri için <a href="/ankara-universite-yemek-listeleri/">Ankara üniversite yemek listeleri</a> sayfasına bakabilirsin.')}</section>`,
     app: { screen: null, ctaText: "Şu an açık yerleri uygulamada gör" },
     faq: [
@@ -857,9 +866,10 @@ const hash = (s) => crypto.createHash("sha256").update(s).digest("hex").slice(0,
 
 async function main() {
   const D = await loadAppData();
-  const [kykToday, kykArchive, gazi, hu1, hu2, anku] = await Promise.all([
+  const [kykToday, kykArchive, kykCities, gazi, hu1, hu2, anku] = await Promise.all([
     safe("KYK bugün", () => fetchJson(`${KYK_API}/kyk_today.json`)),
     safe("KYK arşiv", () => fetchJson(`${KYK_API}/kyk_menus.json`)),
+    safe("KYK iller", () => fetchJson(`${KYK_API}/cities.json`)),
     safe("Gazi", () => fetchJson(`${UNI_API}/gazi.json`)),
     safe("Hacettepe Beytepe", () => fetchJson(`${UNI_API}/hacettepe-1.json`)),
     safe("Hacettepe Sıhhiye", () => fetchJson(`${UNI_API}/hacettepe-2.json`)),
@@ -869,7 +879,7 @@ async function main() {
   const kykAnkara = kykToday?.date === TODAY ? kykMeal(kykToday.menus?.ankara?.dinner) : kykMeal(kykArchive?.by_date?.[TODAY]?.ankara?.dinner);
 
   const pages = [
-    ...(kykToday || kykArchive ? kykPages(D, kykToday, kykArchive) : []),
+    ...(kykToday || kykArchive ? kykPages(D, kykToday, kykArchive, kykCities) : []),
     gazi && gaziPage(D, gazi),
     (hu1 || hu2) && hacettepePage(D, hu1, hu2),
     anku && ankuPage(D, anku),
@@ -878,7 +888,7 @@ async function main() {
     cankayaKentPage(D),
     etimesgutKentPage(D),
     milletPage(D),
-    freeFoodHub(D, { kykAnkaraToday: kykAnkara?.items }),
+    freeFoodHub(D, { kykAnkaraToday: kykAnkara?.items , kykCredit: kykCredit(kykAnkara)}),
     uniHub(D),
     notFoundPage(),
   ].filter(Boolean);

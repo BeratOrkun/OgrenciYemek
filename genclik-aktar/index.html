@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gençlik Sofrası menüsünü Instagram'a gönder</title>
+<style>
+body{margin:0;background:#15102b;color:#fff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 18px 40px}
+h1{font-size:22px;margin:0 0 6px}p{color:#c9c3e0;margin:0 0 16px}
+pre{white-space:pre-wrap;background:#221a42;border-radius:14px;padding:14px;font:15px/1.5 inherit;font-family:inherit}
+a.btn{display:block;text-align:center;background:#f2b33d;color:#15102b;font-weight:700;text-decoration:none;border-radius:14px;padding:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Gençlik Sofrası menüsünü gönder</h1>
+<p id="durum" role="status">Menü belediyenin sayfasından alınıyor…</p>
+<pre id="menu" hidden></pre>
+<a id="gonder" class="btn" hidden rel="noopener">GitHub'a gönder</a>
+</main>
+<script>
+// Yalnızca site sahibi içindir: menü bu tarayıcıda okunur, GitHub'da hazır doldurulmuş kayıt açılır.
+// Kaydı yalnızca depo sahibi açarsa işlenir (uniyemekscrapper/.github/workflows/genclik-menu.yml).
+(async function () {
+  var durum = document.getElementById("durum"), pre = document.getElementById("menu"), btn = document.getElementById("gonder");
+  var temiz = function (n) { return n ? n.textContent.replace(/\s+/g, " ").trim() : ""; };
+  try {
+    var r = await fetch("https://sosyalhizmetler.ankara.bel.tr/hizmetler/genclik-sofralari", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    var doc = new DOMParser().parseFromString(await r.text(), "text/html"), satir = [];
+    doc.querySelectorAll(".hz-gs-hafta li").forEach(function (li) {
+      var t = temiz(li.querySelector(".hz-gs-gun small")), y = temiz(li.querySelector(".hz-gs-yemekler"));
+      if (t && y) satir.push(t + ": " + y);
+    });
+    if (!satir.length) throw new Error("Sayfada haftalık menü bulunamadı");
+    var metin = satir.join("\n");
+    pre.textContent = metin; pre.hidden = false;
+    btn.href = "https://github.com/BeratOrkun/uniyemekscrapper/issues/new?title=" + encodeURIComponent("Gençlik Sofrası menüsü") + "&body=" + encodeURIComponent(metin);
+    btn.hidden = false;
+    durum.textContent = "Menü hazır. Düğmeye basın, açılan GitHub sayfasında yeşil düğmeyle onaylayın.";
+  } catch (e) {
+    durum.textContent = "Menü alınamadı (" + e.message + "). Biraz sonra sayfayı yenileyin.";
+  }
+})();
+</script>
+</body>
+</html>
